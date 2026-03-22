@@ -1,5 +1,5 @@
 import '../styles/ProjectCards.css'
-import ProjectData from './ProjectData';
+import ProjectData from '../jsonData/ProjectData';
 import ProCard from './ProCard';
 const ProjectCards = () => {
     return ( 

@@ -1,5 +1,3 @@
-import { NavLink } from "react-router-dom";
-
 const ProCard = ({props}) => {
     return ( 
     <div className="project-card">
