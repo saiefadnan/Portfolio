@@ -1,62 +1,81 @@
-.project-heading{
-    text-align: center;
-    padding: 4rem 0 2rem 0;
+.project-heading {
+  text-align: center;
+  padding: 4rem 0 2rem 0;
+  /* animation removed for static main title */
 }
-.work-container{
-    width: 100%;
+.work-container {
+  width: 100%;
 }
-.project-container{
-    width: 95%;
-    margin: auto;
-    display: flex;
-    align-items: center;
-    justify-content: space-around;
-    flex-wrap: wrap;
-    gap: 40px;
-    
-}
-
-.project-card{
-    background: #1a1919;
-    padding: 1.2rem 1rem;
-    width: 400px;
-    min-height: 600px;
-    height: auto;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: space-between;
+.project-container {
+  width: 95%;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  flex-wrap: wrap;
+  gap: 40px;
 }
 
-.project-title{
-    color: white;
-    padding: 1rem 0;
-    text-align: center;
+.project-card {
+  background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+  padding: 1.2rem 1rem;
+  width: 400px;
+  min-height: 600px;
+  height: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: 16px;
+  box-shadow: 0 2px 16px #38bdf844;
+  font-family: "Poppins", "Inter", Arial, sans-serif;
+  animation: fade-in-up 1.2s;
+  border: 1.5px solid #38bdf8;
+  transition:
+    box-shadow 0.3s,
+    border 0.3s;
 }
 
-.pro-details img{
-    width: 100%;
-    max-height: 300px;
+.project-title {
+  /* animation removed for static main title */
+  color: #38bdf8;
+  padding: 1rem 0;
+  text-align: center;
+  font-family: "Poppins", "Inter", Arial, sans-serif;
+  font-size: 2rem;
+  text-shadow: 0 2px 8px #38bdf844;
 }
 
+.pro-details img {
+  width: 100%;
+  max-height: 300px;
+  border-radius: 12px;
+  box-shadow: 0 2px 16px #38bdf844;
+  border: 1.5px solid #fbbf24;
+  animation: fade-in 1.2s;
+}
 
 .pro-btns {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0;
+  gap: 1rem;
+  animation: fade-in-up 1.2s;
+}
+
+.pro-details p {
+  padding-bottom: 1rem;
+  font-size: 1.1rem;
+  text-align: justify;
+  overflow-wrap: break-word;
+  color: #fbbf24;
+  font-family: "Inter", "Poppins", Arial, sans-serif;
+}
+
+@media screen and (max-width: 450px) {
+  .project-card {
     width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 0;
-}
-
-.pro-details p{
-    padding-bottom: 1rem;
-    font-size: 1.1rem;
-    text-align: justify;
-    overflow-wrap: break-word;
-}
-
-@media screen and (max-width:450px) {
-    .project-card{
-        width: 100%;
-    }
+  }
 }

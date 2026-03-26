@@ -1,67 +1,138 @@
-.pricing{
-    width: 100%;
-    padding: 6rem 1rem;
-    background-color: black;
-}
-.card-container{
-    max-width: 1140px;
-    margin: auto;
-    display: flex;
-    align-items: center;
-    justify-content: space-around;
-    gap: 40px;
-    flex-wrap: wrap;
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
-.card{
-    min-width: 350px;
-    text-align: center;
-    padding: 1rem;
-    border: 1px solid #eee;
-    color: #eee;
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.pricing {
+  width: 100%;
+  padding: 6rem 1rem;
+  background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+  font-family: "Poppins", "Inter", Arial, sans-serif;
+  animation: fade-in 1.2s;
+}
+.card-container {
+  max-width: 1140px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: 40px;
+  flex-wrap: wrap;
 }
 
-.card h3{
-    font-size: 1.4rem;
-    padding: 1rem;
+.card {
+  min-width: 350px;
+  text-align: center;
+  padding: 1rem;
+  border: 1px solid #eee;
+  color: #eee;
 }
 
-.card p{
-    padding: 10px 0;
+.pricing {
+  width: 100%;
+  padding: 6rem 1rem;
+  background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+  font-family: "Poppins", "Inter", Arial, sans-serif;
+  animation: fade-in 1.2s;
 }
 
-.bar{
-    border: 1px solid #fff;
-    width: 10%;
-    margin: 1.5rem auto;
-    display: block;
+.card-container {
+  max-width: 1140px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: 40px;
+  flex-wrap: wrap;
 }
 
-.btc{
-    font-size: 4rem;
-    font-weight: 600;
-    padding: 1rem 0;
+.card {
+  min-width: 350px;
+  text-align: center;
+  padding: 1rem;
+  border: 1.5px solid #38bdf8;
+  color: #f1f5f9;
+  background: rgba(56, 189, 248, 0.04);
+  border-radius: 16px;
+  box-shadow: 0 2px 16px #38bdf844;
+  transition:
+    background 0.3s,
+    border 0.3s,
+    box-shadow 0.3s;
+  animation: fade-in-up 1.2s;
 }
 
-
-.card .btn{
-    display: block;
-    margin: auto;
-    width: 90%;
-    margin: 2rem auto;
-}
-.card:hover{
-    background-color: #141414;
+.card h3 {
+  font-size: 1.4rem;
+  padding: 1rem;
 }
 
+.card p {
+  padding: 10px 0;
+}
 
-@media screen and (max-width:450px) {
-    .pricing{
-        padding: 6rem 0;
-    }
-    .card{
-        min-width: 0;
-        width: 95%;
-        padding: 0;
-    }
+.bar {
+  border: 1.5px solid #fbbf24;
+  width: 10%;
+  margin: 1.5rem auto;
+  display: block;
+  border-radius: 8px;
+}
+
+.btc {
+  font-size: 4rem;
+  font-weight: 700;
+  padding: 1rem 0;
+  color: #38bdf8;
+  text-shadow: 0 2px 8px #38bdf844;
+}
+
+.card .btn {
+  display: block;
+  margin: 2rem auto;
+  width: 90%;
+}
+
+.card:hover {
+  background: linear-gradient(135deg, #38bdf8 0%, #0ea5e9 100%);
+  color: #0f172a;
+  border: 2px solid #fbbf24;
+  box-shadow: 0 4px 24px #fbbf2444;
+  transform: scale(1.03);
+}
+.card:hover h3,
+.card:hover p,
+.card:hover .btc {
+  color: #0f172a;
+}
+.card:hover .btn {
+  background: #fbbf24;
+  color: #0f172a;
+  border: 1.5px solid #0f172a;
+  box-shadow: 0 2px 8px #fbbf2444;
+}
+
+@media screen and (max-width: 450px) {
+  .pricing {
+    padding: 6rem 0;
+  }
+  .card {
+    min-width: 0;
+    width: 95%;
+    padding: 0;
+  }
 }
