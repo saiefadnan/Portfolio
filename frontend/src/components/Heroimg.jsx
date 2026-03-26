@@ -1,5 +1,5 @@
 import '../styles/Heroimg.css'
-import introimg from '../assets/project.jpg'
+import introimg from '../assets/home.png'
 import { Link } from 'react-router-dom';
 const Heroimg = () => {
     return ( 
