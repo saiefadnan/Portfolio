@@ -1,0 +1,229 @@
+import { useState } from 'react';
+import { FiGithub, FiLinkedin, FiMail, FiSend, FiLoader } from 'react-icons/fi';
+import { ToastContainer, toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
+import { personal } from '../../data/personal';
+import './ContactSection.css';
+
+const INITIAL_FORM = { name: '', email: '', subject: '', message: '' };
+
+const isValidEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+const ContactSection = () => {
+  const [form, setForm] = useState(INITIAL_FORM);
+  const [loading, setLoading] = useState(false);
+
+  const handleChange = (e) => {
+    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    // Client-side validation
+    if (!form.name.trim()) {
+      toast.error('Please enter your name.');
+      return;
+    }
+    if (!form.email.trim() || !isValidEmail(form.email)) {
+      toast.error('Please enter a valid email address.');
+      return;
+    }
+    if (!form.subject.trim()) {
+      toast.error('Please enter a subject.');
+      return;
+    }
+    if (!form.message.trim() || form.message.trim().length < 10) {
+      toast.error('Please enter a message (at least 10 characters).');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const response = await fetch('/api/sendEmail', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: form.name.trim(),
+          email: form.email.trim(),
+          subject: form.subject.trim(),
+          text: form.message.trim(),
+        }),
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        toast.success('Message sent! I\'ll get back to you soon.');
+        setForm(INITIAL_FORM);
+      } else {
+        toast.error('Something went wrong. Please try emailing directly.');
+      }
+    } catch {
+      toast.error('Failed to send — please email me directly.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <section className="contact" id="contact" aria-labelledby="contact-heading">
+      <div className="contact__inner">
+        <div className="contact__left">
+          <div className="contact__label" aria-hidden="true">Contact</div>
+          <h2 className="contact__heading" id="contact-heading">
+            Have a project or opportunity in mind?
+          </h2>
+          <p className="contact__subheading">
+            I'm open to full-time software engineering roles and interesting freelance
+            projects. Let's talk.
+          </p>
+
+          <div className="contact__direct" aria-label="Direct contact options">
+            <a
+              href={`mailto:${personal.email}`}
+              className="contact__direct-link"
+            >
+              <FiMail size={16} aria-hidden="true" />
+              {personal.email}
+            </a>
+            <a
+              href={personal.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="contact__direct-link"
+            >
+              <FiLinkedin size={16} aria-hidden="true" />
+              LinkedIn
+            </a>
+            <a
+              href={personal.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="contact__direct-link"
+            >
+              <FiGithub size={16} aria-hidden="true" />
+              GitHub
+            </a>
+          </div>
+
+          <p className="contact__response-note">
+            I typically respond within 24–48 hours.
+          </p>
+        </div>
+
+        <div className="contact__right">
+          <form
+            className="contact__form"
+            onSubmit={handleSubmit}
+            noValidate
+            aria-label="Contact form"
+          >
+            <div className="contact__form-row">
+              <div className="contact__field">
+                <label htmlFor="contact-name" className="contact__label">
+                  Your name <span className="contact__required" aria-hidden="true">*</span>
+                </label>
+                <input
+                  id="contact-name"
+                  name="name"
+                  type="text"
+                  className="contact__input"
+                  placeholder="Saief Adnan"
+                  value={form.name}
+                  onChange={handleChange}
+                  required
+                  autoComplete="name"
+                  aria-required="true"
+                />
+              </div>
+
+              <div className="contact__field">
+                <label htmlFor="contact-email" className="contact__label">
+                  Email address <span className="contact__required" aria-hidden="true">*</span>
+                </label>
+                <input
+                  id="contact-email"
+                  name="email"
+                  type="email"
+                  className="contact__input"
+                  placeholder="you@example.com"
+                  value={form.email}
+                  onChange={handleChange}
+                  required
+                  autoComplete="email"
+                  aria-required="true"
+                />
+              </div>
+            </div>
+
+            <div className="contact__field">
+              <label htmlFor="contact-subject" className="contact__label">
+                Subject <span className="contact__required" aria-hidden="true">*</span>
+              </label>
+              <input
+                id="contact-subject"
+                name="subject"
+                type="text"
+                className="contact__input"
+                placeholder="Job opportunity / Project inquiry / ..."
+                value={form.subject}
+                onChange={handleChange}
+                required
+                aria-required="true"
+              />
+            </div>
+
+            <div className="contact__field">
+              <label htmlFor="contact-message" className="contact__label">
+                Message <span className="contact__required" aria-hidden="true">*</span>
+              </label>
+              <textarea
+                id="contact-message"
+                name="message"
+                className="contact__textarea"
+                placeholder="Tell me about the project or opportunity..."
+                value={form.message}
+                onChange={handleChange}
+                required
+                rows={6}
+                aria-required="true"
+              />
+            </div>
+
+            <button
+              type="submit"
+              className={`contact__submit${loading ? ' contact__submit--loading' : ''}`}
+              disabled={loading}
+              aria-busy={loading}
+            >
+              {loading ? (
+                <>
+                  <FiLoader className="contact__spinner" size={16} aria-hidden="true" />
+                  Sending...
+                </>
+              ) : (
+                <>
+                  <FiSend size={16} aria-hidden="true" />
+                  Send message
+                </>
+              )}
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <ToastContainer
+        position="bottom-right"
+        autoClose={5000}
+        hideProgressBar={false}
+        closeOnClick
+        pauseOnHover
+        draggable
+        theme="dark"
+      />
+    </section>
+  );
+};
+
+export default ContactSection;

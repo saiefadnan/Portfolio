@@ -1,31 +1,57 @@
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom"
-import Home from "./pages/Home"
-import Portfolio from "./pages/Portfolio"
-import About from "./pages/About"
-import Contact from "./pages/Contact"
-import Project from "./pages/Project"
-import Heroimg from "./components/Heroimg"
-import Navbar from "./components/Navbar"
-import Footer from "./components/Footer"
+import { lazy, Suspense } from 'react';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import Navbar from './components/layout/Navbar';
+import Footer from './components/layout/Footer';
+import HomePage from './pages/HomePage';
+import ScrollToHash from './components/layout/ScrollToHash';
+
+// Route-level code splitting for non-critical pages
+const ProjectsPage = lazy(() => import('./pages/ProjectsPage'));
+const ProjectDetailPage = lazy(() => import('./pages/ProjectDetailPage'));
+
+// Loading fallback — minimal to avoid layout shift
+const PageLoader = () => (
+  <div
+    style={{
+      minHeight: '100dvh',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      color: 'var(--color-text-muted)',
+      fontSize: 'var(--text-sm)',
+      fontFamily: 'var(--font-body)',
+    }}
+    role="status"
+    aria-live="polite"
+    aria-label="Loading page..."
+  >
+    Loading...
+  </div>
+);
 
 function App() {
-
   return (
     <BrowserRouter>
-      <main>
-        <Navbar/>
+      <ScrollToHash />
+      <Navbar />
+      <Suspense fallback={<PageLoader />}>
         <Routes>
-            <Route path="/" element={<Navigate to="/home"/>}/>
-            <Route path="/home" element={<Home/>}/>
-            <Route path="/portfolio" element={<Portfolio/>}/>
-            <Route path="/project" element={<Project/>}/>
-            <Route path="/about" element={<About/>}/>
-            <Route path="/contact" element={<Contact/>}/>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/home" element={<Navigate to="/" replace />} />
+          <Route path="/projects" element={<ProjectsPage />} />
+          <Route path="/projects/:slug" element={<ProjectDetailPage />} />
+          {/* Legacy route redirects */}
+          <Route path="/project" element={<Navigate to="/projects" replace />} />
+          <Route path="/about" element={<Navigate to="/#about" replace />} />
+          <Route path="/contact" element={<Navigate to="/#contact" replace />} />
+          <Route path="/portfolio" element={<Navigate to="/" replace />} />
+          {/* 404 fallback */}
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
-        <Footer/>
-      </main>
+      </Suspense>
+      <Footer />
     </BrowserRouter>
-  )
+  );
 }
 
-export default App
+export default App;

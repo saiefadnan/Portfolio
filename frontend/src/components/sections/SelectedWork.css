@@ -1,0 +1,96 @@
+.selected-work {
+  padding: var(--section-padding-y) 0;
+  background: var(--color-bg-alt);
+  position: relative;
+}
+
+.selected-work__inner {
+  max-width: var(--container-xl);
+  margin: 0 auto;
+  padding: 0 var(--section-padding-x);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+
+.selected-work__header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 640px;
+}
+
+.selected-work__label {
+  font-size: var(--text-xs);
+  font-family: var(--font-body);
+  font-weight: var(--weight-semibold);
+  color: var(--color-primary);
+  letter-spacing: var(--tracking-widest);
+  text-transform: uppercase;
+}
+
+.selected-work__heading {
+  font-family: var(--font-heading);
+  font-size: var(--text-4xl);
+  font-weight: var(--weight-black);
+  color: var(--color-text-primary);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
+  margin: 0;
+}
+
+.selected-work__subheading {
+  font-size: var(--text-md);
+  color: var(--color-text-secondary);
+  line-height: var(--leading-relaxed);
+  margin: 0;
+}
+
+.selected-work__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-6);
+}
+
+.selected-work__footer {
+  display: flex;
+  justify-content: center;
+}
+
+.selected-work__all-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  padding: var(--space-3) var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  transition: color var(--transition-fast), border-color var(--transition-fast),
+    background var(--transition-fast);
+}
+
+.selected-work__all-link:hover {
+  color: var(--color-text-primary);
+  border-color: var(--color-border-hover);
+  background: var(--color-surface);
+}
+
+.selected-work__all-link:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+@media (max-width: 1024px) {
+  .selected-work__grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .selected-work__grid {
+    grid-template-columns: 1fr;
+  }
+}
