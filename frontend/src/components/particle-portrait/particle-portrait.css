@@ -1,0 +1,21 @@
+.particle-portrait {
+  position: absolute;
+  z-index: 0;
+  top: 0;
+  left: 27%;
+  width: 49%;
+  height: 100%;
+  overflow: visible;
+  touch-action: pan-y;
+}
+
+.particle-portrait canvas { display: block; width: 100%; height: 100%; }
+.particle-portrait__fallback { display: block; width: 100%; height: 100%; }
+
+@media (max-width: 650px) {
+  .particle-portrait { top: 2%; left: 13%; width: 82%; height: 78%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .particle-portrait { pointer-events: none; }
+}

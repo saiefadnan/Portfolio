@@ -24,7 +24,7 @@ const ProjectCard = ({ project, variant = 'full' }) => {
   } = project;
 
   return (
-    <article className={`project-card project-card--${variant}`}>
+    <article id={`project-${slug}`} className={`project-card project-card--${variant}`}>
       <Link
         to={`/projects/${slug}`}
         className="project-card__image-link"

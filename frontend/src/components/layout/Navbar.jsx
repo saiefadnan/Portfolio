@@ -1,227 +1,84 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
-import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { FiMenu, FiX, FiGithub } from 'react-icons/fi';
-import { useScrollPosition } from '../../hooks/useScrollPosition';
+import { useEffect, useState } from 'react';
+import { FiActivity, FiGrid, FiX, FiGithub, FiLinkedin } from 'react-icons/fi';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { personal } from '../../data/personal';
-import { scrollToId } from './ScrollToHash';
 import './Navbar.css';
 
-const navLinks = [
-  { to: '/#work', label: 'Work' },
-  { to: '/#about', label: 'About' },
-  { to: '/#skills', label: 'Skills' },
-  { to: '/projects', label: 'All Projects' },
-  { to: '/#contact', label: 'Contact' },
+const links = [
+  { number: '05', label: 'Contact', to: '/contact' },
+  { number: '04', label: 'Blog', to: '/blog' },
+  { number: '03', label: 'Projects', to: '/projects' },
+  { number: '02', label: 'About', to: '/about' },
 ];
+const designs = ['HOME PARTICLES', 'HOME CRT', 'HOME GLOBE', 'HOME ORBIT'];
 
 const Navbar = () => {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const scrollY = useScrollPosition();
-  const isScrolled = scrollY > 60;
-  const menuRef = useRef(null);
-  const hamburgerRef = useRef(null);
+  const [open, setOpen] = useState(false);
+  const [clock, setClock] = useState('');
+  const [design, setDesign] = useState('HOME PARTICLES');
   const location = useLocation();
   const navigate = useNavigate();
+  const home = location.pathname === '/';
+  const current = location.pathname.startsWith('/projects') ? (location.pathname === '/projects' ? 'PROJECTS' : 'CASE STUDY') : location.pathname === '/blog' ? 'BLOG' : location.pathname === '/contact' || location.hash === '#contact' ? 'CONTACT' : location.pathname === '/about' || location.hash === '#about' ? 'ABOUT' : 'HOME';
+  const index = current === 'HOME' ? '1' : current === 'ABOUT' ? '2' : current === 'PROJECTS' || current === 'CASE STUDY' ? '3' : current === 'BLOG' ? '4' : '5';
 
-  const closeMenu = useCallback(() => {
-    setMenuOpen(false);
-    hamburgerRef.current?.focus();
+  useEffect(() => {
+    const update = () => setClock(new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Dhaka', hour: 'numeric', minute: '2-digit' }).format(new Date()));
+    update();
+    const timer = setInterval(update, 30000);
+    return () => clearInterval(timer);
   }, []);
 
-  // Close on Escape key
-  useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape' && menuOpen) closeMenu();
-    };
-    document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [menuOpen, closeMenu]);
+  const go = (event, to) => {
+    setOpen(false);
+    if (!to.includes('#')) return;
+    event.preventDefault();
+    const hash = to.split('#')[1];
+    if (location.pathname !== '/') {
+      navigate(`/#${hash}`);
+      setTimeout(() => document.getElementById(hash)?.scrollIntoView({ behavior: 'smooth' }), 100);
+    } else {
+      document.getElementById(hash)?.scrollIntoView({ behavior: 'smooth' });
+      window.history.replaceState(null, '', `/#${hash}`);
+    }
+  };
 
-  // Lock body scroll when mobile menu is open
-  useEffect(() => {
-    document.body.style.overflow = menuOpen ? 'hidden' : '';
-    return () => { document.body.style.overflow = ''; };
-  }, [menuOpen]);
-
-  // Close menu on route navigation for hash links
-  const handleNavClick = useCallback(() => {
-    if (menuOpen) closeMenu();
-  }, [menuOpen, closeMenu]);
-
-  // Handle hash navigation with fixed-navbar offset and same-hash re-click
-  const handleHashClick = useCallback(
-    (e, to) => {
-      if (!to.includes('#')) {
-        // Regular route like /projects — just close menu and let React Router handle
-        handleNavClick();
-        return;
-      }
-      e.preventDefault();
-      const hash = `#${to.split('#')[1]}`;
-      const id = hash.slice(1);
-
-      // Close mobile menu immediately (before navigation) for better UX
-      if (menuOpen) {
-        setMenuOpen(false);
-      }
-
-      if (location.pathname !== '/') {
-        navigate(`/${hash}`);
-        setTimeout(() => scrollToId(id), 80);
-      } else {
-        if (location.hash !== hash) {
-          navigate(`/${hash}`);
-        } else {
-          // Same hash clicked again — Router won't trigger effect, scroll manually
-          window.history.pushState(null, '', `/${hash}`);
-          scrollToId(id);
-          return;
-        }
-        setTimeout(() => scrollToId(id), 10);
-      }
-    },
-    [location.pathname, location.hash, menuOpen, navigate, handleNavClick]
-  );
-
-  // Focus trap inside mobile menu
-  useEffect(() => {
-    if (!menuOpen || !menuRef.current) return;
-    const focusable = menuRef.current.querySelectorAll(
-      'a, button, [tabindex]:not([tabindex="-1"])'
-    );
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
-
-    const trap = (e) => {
-      if (e.key !== 'Tab') return;
-      if (e.shiftKey) {
-        if (document.activeElement === first) {
-          e.preventDefault();
-          last.focus();
-        }
-      } else {
-        if (document.activeElement === last) {
-          e.preventDefault();
-          first.focus();
-        }
-      }
-    };
-
-    menuRef.current.addEventListener('keydown', trap);
-    first?.focus();
-    return () => menuRef.current?.removeEventListener('keydown', trap);
-  }, [menuOpen]);
+  const chooseDesign = (name) => {
+    setDesign(name);
+    window.dispatchEvent(new CustomEvent('portfolio-design-change', { detail: name }));
+  };
 
   return (
-    <header className={`navbar${isScrolled ? ' navbar--scrolled' : ''}`} role="banner">
-      <div className="navbar__inner">
-        {/* Logo / Name */}
-        <Link to="/" className="navbar__brand" aria-label={`${personal.name} — Home`}>
-          <span className="navbar__brand-name" aria-hidden="true">
-            {personal.displayName}
-          </span>
-          <span className="navbar__brand-dot" aria-hidden="true">.</span>
-        </Link>
-
-        {/* Desktop nav */}
-        <nav className="navbar__nav" aria-label="Primary navigation">
-          <ul className="navbar__links" role="list">
-            {navLinks.map(({ to, label }) => (
-              <li key={label}>
-                <NavLink
-                  to={to}
-                  className={({ isActive }) =>
-                    `navbar__link${isActive && to !== '/#work' && to !== '/#about' && to !== '/#skills' && to !== '/#contact' ? ' navbar__link--active' : ''}`
-                  }
-                  onClick={(e) => handleHashClick(e, to)}
-                >
-                  {label}
-                </NavLink>
-              </li>
-            ))}
-          </ul>
-        </nav>
-
-        {/* Desktop actions */}
-        <div className="navbar__actions">
-          <a
-            href={personal.github}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="navbar__github"
-            aria-label="GitHub profile"
-          >
-            <FiGithub size={18} aria-hidden="true" />
-          </a>
-          <a
-            href={personal.resumeUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="navbar__resume-btn"
-            aria-label="View resume (opens in new tab)"
-          >
-            Resume
-          </a>
-        </div>
-
-        {/* Mobile hamburger */}
-        <button
-          ref={hamburgerRef}
-          className={`navbar__hamburger${menuOpen ? ' navbar__hamburger--open' : ''}`}
-          onClick={() => setMenuOpen((prev) => !prev)}
-          aria-expanded={menuOpen}
-          aria-controls="mobile-menu"
-          aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-        >
-          {menuOpen ? <FiX size={22} aria-hidden="true" /> : <FiMenu size={22} aria-hidden="true" />}
+    <>
+      <Link to="/" className="site-mark" aria-label={`${personal.displayName} home`}>Adnan</Link>
+      <aside className={`site-contact${home ? ' site-contact--home' : ''}`}>
+        <span>Wanna say hello?</span>
+        <a href={`mailto:${personal.email}`}>{personal.email}</a>
+        <span className="site-contact__time-label">Local time</span>
+        <span>Your City&nbsp; {clock}</span>
+      </aside>
+      <div className={`site-nav${home ? ' site-nav--home' : ' site-nav--page'}`}>
+        <FiActivity className="site-nav__pulse" aria-hidden="true" />
+        <button className="site-nav__trigger" type="button" onClick={() => setOpen((value) => !value)} aria-expanded={open} aria-label={open ? 'Close navigation' : 'Open navigation'}>
+          <span className="site-nav__current"><small>[{index}]</small>{current}</span>
+          <span className="site-nav__icon">{open ? <FiX /> : <FiGrid />}</span>
         </button>
+        {open && <div className="site-nav__panel">
+          <header><strong>Menu</strong><small>NAVIGATION</small></header>
+          <nav aria-label="Main navigation">
+            {links.map((item) => <Link key={item.number} to={item.to} onClick={(event) => go(event, item.to)}><small>[{item.number}]</small><b>{item.label}</b><i /></Link>)}
+          </nav>
+          <div className="site-nav__designs"><span>DESIGNS <small>04</small></span><div>{designs.map((name, index) => <button key={name} type="button" className={design === name ? 'is-selected' : ''} onClick={() => chooseDesign(name)}><small>0{index + 1}</small>{name}<i /></button>)}</div></div>
+          <footer>
+            <a href={personal.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn"><FiLinkedin /></a>
+            <a href={personal.github} target="_blank" rel="noreferrer" aria-label="GitHub"><FiGithub /></a>
+            <a href={`mailto:${personal.email}`} aria-label="Email">@</a>
+          </footer>
+        </div>}
       </div>
-
-      {/* Mobile menu overlay */}
-      {menuOpen && (
-        <div
-          className="navbar__mobile-overlay"
-          onClick={closeMenu}
-          aria-hidden="true"
-        />
-      )}
-
-      {/* Mobile menu drawer */}
-      <nav
-        id="mobile-menu"
-        ref={menuRef}
-        className={`navbar__mobile${menuOpen ? ' navbar__mobile--open' : ''}`}
-        aria-label="Mobile navigation"
-        aria-hidden={!menuOpen}
-      >
-        <ul className="navbar__mobile-links" role="list">
-          {navLinks.map(({ to, label }) => (
-            <li key={label}>
-              <Link
-                to={to}
-                className="navbar__mobile-link"
-                onClick={(e) => handleHashClick(e, to)}
-                tabIndex={menuOpen ? 0 : -1}
-              >
-                {label}
-              </Link>
-            </li>
-          ))}
-          <li>
-            <a
-              href={personal.resumeUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="navbar__mobile-link navbar__mobile-link--cta"
-              onClick={closeMenu}
-              tabIndex={menuOpen ? 0 : -1}
-            >
-              View Resume ↗
-            </a>
-          </li>
-        </ul>
-      </nav>
-    </header>
+      {!home && <div className="site-page-title" aria-hidden="true">{current}</div>}
+      {open && <button className="site-nav__scrim" type="button" aria-label="Close navigation" onClick={() => setOpen(false)} />}
+    </>
   );
 };
 

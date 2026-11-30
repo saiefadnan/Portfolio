@@ -40,35 +40,27 @@ const ProjectsPage = () => {
           </p>
         </header>
 
-        {/* Category filter */}
-        <div className="projects-page__filters" role="group" aria-label="Filter projects by category">
-          {CATEGORIES.map(({ id, label }) => (
-            <button
-              key={id}
-              className={`projects-page__filter${activeCategory === id ? ' projects-page__filter--active' : ''}`}
-              onClick={() => setActiveCategory(id)}
-              aria-pressed={activeCategory === id}
-            >
-              {label}
-              {id !== 'all' && (
-                <span className="projects-page__filter-count" aria-hidden="true">
-                  {projects.filter((p) => p.category === id).length}
-                </span>
-              )}
-            </button>
-          ))}
-        </div>
-
-        {/* Project grid */}
-        {filtered.length > 0 ? (
-          <div className="projects-page__grid" aria-live="polite" aria-label="Filtered projects">
-            {filtered.map((project) => (
-              <ProjectCard key={project.id} project={project} variant="full" />
-            ))}
+        <div className="projects-page__layout">
+          <aside className="projects-page__index" aria-label="Project index">
+            <span>INDEX</span>
+            <ol>{filtered.map((project, index) => <li key={project.id}><a href={`#project-${project.slug}`}><small>{String(index + 1).padStart(2, '0')}</small>{project.title}</a></li>)}</ol>
+            <small>100</small>
+          </aside>
+          <div className="projects-page__content">
+            <div className="projects-page__filters" role="group" aria-label="Filter projects by category">
+              {CATEGORIES.map(({ id, label }) => (
+                <button key={id} className={`projects-page__filter${activeCategory === id ? ' projects-page__filter--active' : ''}`} onClick={() => setActiveCategory(id)} aria-pressed={activeCategory === id}>
+                  {label}{id !== 'all' && <span className="projects-page__filter-count" aria-hidden="true">{projects.filter((p) => p.category === id).length}</span>}
+                </button>
+              ))}
+            </div>
+            {filtered.length > 0 ? (
+              <div className="projects-page__grid" aria-live="polite" aria-label="Filtered projects">
+                {filtered.map((project) => <ProjectCard key={project.id} project={project} variant="full" />)}
+              </div>
+            ) : <p className="projects-page__empty">No projects found in this category.</p>}
           </div>
-        ) : (
-          <p className="projects-page__empty">No projects found in this category.</p>
-        )}
+        </div>
       </div>
     </main>
   );

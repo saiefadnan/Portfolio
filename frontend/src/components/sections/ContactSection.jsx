@@ -6,12 +6,15 @@ import { personal } from '../../data/personal';
 import './ContactSection.css';
 
 const INITIAL_FORM = { name: '', email: '', subject: '', message: '' };
+const projectTypes = ['Website', 'Web App', 'E-commerce', '3D / WebGL', 'Other'];
+const budgetRanges = ['< $2k', '$2k – $5k', '$5k – $10k', '$10k+'];
 
 const isValidEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
-const ContactSection = () => {
+const ContactSection = ({ standalone = false }) => {
   const [form, setForm] = useState(INITIAL_FORM);
   const [loading, setLoading] = useState(false);
+  const [budget, setBudget] = useState('');
 
   const handleChange = (e) => {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
@@ -30,7 +33,7 @@ const ContactSection = () => {
       return;
     }
     if (!form.subject.trim()) {
-      toast.error('Please enter a subject.');
+      toast.error(standalone ? 'Please choose a project type.' : 'Please enter a subject.');
       return;
     }
     if (!form.message.trim() || form.message.trim().length < 10) {
@@ -47,7 +50,7 @@ const ContactSection = () => {
           name: form.name.trim(),
           email: form.email.trim(),
           subject: form.subject.trim(),
-          text: form.message.trim(),
+          text: `${standalone && budget ? `Budget: ${budget}\n\n` : ''}${form.message.trim()}`,
         }),
       });
 
@@ -56,6 +59,7 @@ const ContactSection = () => {
       if (data.success) {
         toast.success('Message sent! I\'ll get back to you soon.');
         setForm(INITIAL_FORM);
+        setBudget('');
       } else {
         toast.error('Something went wrong. Please try emailing directly.');
       }
@@ -67,16 +71,17 @@ const ContactSection = () => {
   };
 
   return (
-    <section className="contact" id="contact" aria-labelledby="contact-heading">
+    <section className={`contact${standalone ? ' contact--page' : ''}`} id="contact" aria-labelledby="contact-heading">
       <div className="contact__inner">
         <div className="contact__left">
-          <div className="contact__label" aria-hidden="true">Contact</div>
-          <h2 className="contact__heading" id="contact-heading">
-            Have a project or opportunity in mind?
-          </h2>
+          <div className="contact__label" aria-hidden="true">{standalone ? '[ TRANSMISSION FORM ]' : 'Contact'}</div>
+          {standalone ? (
+            <h1 className="contact__heading" id="contact-heading">Send a message</h1>
+          ) : (
+            <h2 className="contact__heading" id="contact-heading">Have a project or opportunity in mind?</h2>
+          )}
           <p className="contact__subheading">
-            I'm open to full-time software engineering roles and interesting freelance
-            projects. Let's talk.
+            {standalone ? 'Tell me about your project — what you want to build, your timeline, and anything else I should know. I usually reply within 24 hours.' : "I'm open to full-time software engineering roles and interesting freelance projects. Let's talk."}
           </p>
 
           <div className="contact__direct" aria-label="Direct contact options">
@@ -122,14 +127,14 @@ const ContactSection = () => {
             <div className="contact__form-row">
               <div className="contact__field">
                 <label htmlFor="contact-name" className="contact__label">
-                  Your name <span className="contact__required" aria-hidden="true">*</span>
+                  {standalone ? '01  YOUR NAME' : 'Your name'} <span className="contact__required" aria-hidden="true">*</span>
                 </label>
                 <input
                   id="contact-name"
                   name="name"
                   type="text"
                   className="contact__input"
-                  placeholder="Saief Adnan"
+                  placeholder={standalone ? 'Jane Doe' : 'Saief Adnan'}
                   value={form.name}
                   onChange={handleChange}
                   required
@@ -140,14 +145,14 @@ const ContactSection = () => {
 
               <div className="contact__field">
                 <label htmlFor="contact-email" className="contact__label">
-                  Email address <span className="contact__required" aria-hidden="true">*</span>
+                  {standalone ? '02  EMAIL ADDRESS' : 'Email address'} <span className="contact__required" aria-hidden="true">*</span>
                 </label>
                 <input
                   id="contact-email"
                   name="email"
                   type="email"
                   className="contact__input"
-                  placeholder="you@example.com"
+                  placeholder={standalone ? 'jane@company.com' : 'you@example.com'}
                   value={form.email}
                   onChange={handleChange}
                   required
@@ -157,26 +162,27 @@ const ContactSection = () => {
               </div>
             </div>
 
-            <div className="contact__field">
-              <label htmlFor="contact-subject" className="contact__label">
-                Subject <span className="contact__required" aria-hidden="true">*</span>
-              </label>
-              <input
-                id="contact-subject"
-                name="subject"
-                type="text"
-                className="contact__input"
-                placeholder="Job opportunity / Project inquiry / ..."
-                value={form.subject}
-                onChange={handleChange}
-                required
-                aria-required="true"
-              />
-            </div>
+            {standalone ? (
+              <>
+                <fieldset className="contact__field contact__choices">
+                  <legend className="contact__label">03&nbsp; PROJECT TYPE <span className="contact__required" aria-hidden="true">*</span></legend>
+                  <div>{projectTypes.map((type, index) => <button key={type} type="button" className={form.subject === type ? 'is-selected' : ''} aria-pressed={form.subject === type} onClick={() => setForm((prev) => ({ ...prev, subject: type }))}><small>0{index}</small>{type}</button>)}</div>
+                </fieldset>
+                <fieldset className="contact__field contact__choices">
+                  <legend className="contact__label">04&nbsp; BUDGET</legend>
+                  <div>{budgetRanges.map((range) => <button key={range} type="button" className={budget === range ? 'is-selected' : ''} aria-pressed={budget === range} onClick={() => setBudget(range)}>{range}</button>)}</div>
+                </fieldset>
+              </>
+            ) : (
+              <div className="contact__field">
+                <label htmlFor="contact-subject" className="contact__label">Subject <span className="contact__required" aria-hidden="true">*</span></label>
+                <input id="contact-subject" name="subject" type="text" className="contact__input" placeholder="Job opportunity / Project inquiry / ..." value={form.subject} onChange={handleChange} required aria-required="true" />
+              </div>
+            )}
 
             <div className="contact__field">
-              <label htmlFor="contact-message" className="contact__label">
-                Message <span className="contact__required" aria-hidden="true">*</span>
+                <label htmlFor="contact-message" className="contact__label">
+                {standalone ? '05  MESSAGE' : 'Message'} <span className="contact__required" aria-hidden="true">*</span>
               </label>
               <textarea
                 id="contact-message"

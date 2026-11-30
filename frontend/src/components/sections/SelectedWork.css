@@ -2,6 +2,7 @@
   padding: var(--section-padding-y) 0;
   background: var(--color-bg-alt);
   position: relative;
+  border-top: 1px solid var(--color-border);
 }
 
 .selected-work__inner {
@@ -48,9 +49,36 @@
 
 .selected-work__grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--space-6);
+  grid-template-columns: 1fr;
+  gap: 1px;
+  border: 1px solid var(--color-border);
+  background: var(--color-border);
 }
+
+.selected-work .project-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(280px, .9fr);
+  align-items: stretch;
+  gap: clamp(20px, 5vw, 76px);
+  padding: clamp(16px, 3vw, 42px);
+  border: 0;
+  border-radius: 0;
+  background: var(--color-bg);
+  box-shadow: none;
+}
+
+.selected-work .project-card:hover { transform: none; box-shadow: inset 0 0 0 1px var(--color-border-hover); }
+.selected-work .project-card__image-link { align-self: center; overflow: hidden; }
+.selected-work .project-card__image-wrap { aspect-ratio: 1.62; background: var(--color-surface); }
+.selected-work .project-card__image { filter: saturate(.72); }
+.selected-work .project-card:hover .project-card__image { transform: scale(1.025); filter: saturate(1); }
+.selected-work .project-card__image-overlay { background: rgba(11,13,12,.65); font: 10px var(--font-mono); text-transform: uppercase; }
+.selected-work .project-card__body { padding: 4px 0; gap: 16px; }
+.selected-work .project-card__title { font-size: clamp(30px, 4vw, 58px); text-transform: uppercase; }
+.selected-work .project-card__tagline { font-size: var(--text-base); max-width: 430px; }
+.selected-work .project-card__year { font-family: var(--font-mono); }
+.selected-work .project-card__tech-tag { border-radius: 0; background: transparent; }
+.selected-work .project-card__icon-link { border-radius: 0; }
 
 .selected-work__footer {
   display: flex;
@@ -84,13 +112,11 @@
 }
 
 @media (max-width: 1024px) {
-  .selected-work__grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
+  .selected-work__grid { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 640px) {
-  .selected-work__grid {
-    grid-template-columns: 1fr;
-  }
+  .selected-work .project-card { grid-template-columns: 1fr; gap: 18px; }
+  .selected-work .project-card__body { padding: 4px 0 0; }
+  .selected-work .project-card__title { font-size: 36px; }
 }

@@ -9,25 +9,25 @@
      ---------------------------------------------------------- */
 
   /* Base backgrounds */
-  --color-bg:           #0a0e1a;
-  --color-bg-alt:       #0d1117;
-  --color-surface:      #111827;
-  --color-surface-2:    #1a2233;
-  --color-surface-3:    #1f2d40;
+  --color-bg:           #070607;
+  --color-bg-alt:       #0b0809;
+  --color-surface:      #110b0d;
+  --color-surface-2:    #1b1013;
+  --color-surface-3:    #27161a;
 
   /* Borders */
-  --color-border:       #1e2d3d;
-  --color-border-hover: #2d4060;
+  --color-border:       #39131c;
+  --color-border-hover: #812238;
 
   /* Primary — Indigo */
-  --color-primary:      #6366f1;
-  --color-primary-dim:  #4f52c9;
-  --color-primary-glow: rgba(99, 102, 241, 0.15);
-  --color-primary-glow-strong: rgba(99, 102, 241, 0.3);
+  --color-primary:      #f32855;
+  --color-primary-dim:  #d51e48;
+  --color-primary-glow: rgba(243, 40, 85, 0.12);
+  --color-primary-glow-strong: rgba(243, 40, 85, 0.24);
 
   /* Accent — Violet */
-  --color-accent:       #a78bfa;
-  --color-accent-dim:   #7c3aed;
+  --color-accent:       #ffc6d2;
+  --color-accent-dim:   #f393a8;
 
   /* Status colors */
   --color-success:      #10b981;
@@ -36,23 +36,23 @@
   --color-error:        #ef4444;
 
   /* Text hierarchy */
-  --color-text-primary: #f1f5f9;
-  --color-text-secondary: #94a3b8;
-  --color-text-muted:   #64748b;
-  --color-text-inverse: #0a0e1a;
+  --color-text-primary: #f3e9ec;
+  --color-text-secondary: #ab969c;
+  --color-text-muted:   #705c62;
+  --color-text-inverse: #070607;
 
   /* Links */
-  --color-link:         #a78bfa;
-  --color-link-hover:   #c4b5fd;
+  --color-link:         #ffc6d2;
+  --color-link-hover:   #ffe6eb;
 
   /* ----------------------------------------------------------
      Typography
      ---------------------------------------------------------- */
 
   /* Font families */
-  --font-heading: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  --font-heading: 'Big Shoulders Display', 'Space Grotesk', sans-serif;
   --font-body:    'Inter', system-ui, sans-serif;
-  --font-mono:    'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
+  --font-mono:    'Space Mono', 'Fira Code', monospace;
 
   /* Font sizes — fluid with clamp() */
   --text-xs:   clamp(0.7rem,  0.65rem + 0.25vw, 0.75rem);

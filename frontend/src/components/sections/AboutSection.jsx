@@ -1,5 +1,6 @@
 import { FiDownload } from 'react-icons/fi';
 import { personal } from '../../data/personal';
+import portrait from '../../assets/About.png';
 import './AboutSection.css';
 
 const AboutSection = () => {
@@ -7,9 +8,9 @@ const AboutSection = () => {
     <section className="about" id="about" aria-labelledby="about-heading">
       <div className="about__inner">
         <div className="about__left">
-          <div className="about__label" aria-hidden="true">About</div>
+          <div className="about__label" aria-hidden="true">01 / Introduction</div>
           <h2 className="about__heading" id="about-heading">
-            The person behind the code
+            I build the front of things
           </h2>
 
           <div className="about__bio">
@@ -62,28 +63,11 @@ const AboutSection = () => {
           </a>
         </div>
 
-        <div className="about__right" aria-hidden="true">
-          <div className="about__card about__card--1">
-            <div className="about__card-inner">
-              <span className="about__card-icon">🔧</span>
-              <h4>Engineering</h4>
-              <p>Clean architecture over clever code. Maintainability over heroics.</p>
-            </div>
-          </div>
-          <div className="about__card about__card--2">
-            <div className="about__card-inner">
-              <span className="about__card-icon">📱</span>
-              <h4>Full-Stack</h4>
-              <p>Web frontend, REST APIs, mobile apps, and cloud deployment.</p>
-            </div>
-          </div>
-          <div className="about__card about__card--3">
-            <div className="about__card-inner">
-              <span className="about__card-icon">🚀</span>
-              <h4>Shipping</h4>
-              <p>Real products deployed to production, not tutorial clones.</p>
-            </div>
-          </div>
+        <div className="about__right">
+          <figure className="about__portrait-frame">
+            <img src={portrait} alt="Illustration of a software developer at work" />
+            <figcaption><span>ADNAN / SOFTWARE ENGINEER</span><span>{personal.location.toUpperCase()}</span></figcaption>
+          </figure>
         </div>
       </div>
     </section>

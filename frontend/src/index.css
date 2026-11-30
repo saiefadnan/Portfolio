@@ -1,5 +1,5 @@
 /* Import Google Fonts — 2 families only */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
 
 /* Import design system tokens */
 @import './styles/tokens.css';
@@ -53,6 +53,8 @@ body {
   -moz-osx-font-smoothing: grayscale;
   min-height: 100dvh;
   overflow-x: hidden;
+  background-image: radial-gradient(rgba(236, 207, 214, .13) .55px, transparent .8px);
+  background-size: 5px 5px;
 }
 
 /* ============================================================

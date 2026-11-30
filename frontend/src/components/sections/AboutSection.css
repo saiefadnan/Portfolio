@@ -230,6 +230,32 @@
 .about__card--2 { border-left: 3px solid var(--color-accent); }
 .about__card--3 { border-left: 3px solid var(--color-success); }
 
+.about-page .about { min-height: 100svh; padding: 0; background: transparent; }
+.about-page__title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.about-page .about__inner { max-width: none; min-height: 100svh; grid-template-columns: minmax(0, 1fr) 368px; gap: 9vw; align-items: center; padding: 145px 13.5vw 100px; }
+.about-page .about__left { gap: 22px; }
+.about-page .about__label { color: #ed1744; font: 8px 'Space Mono', monospace; letter-spacing: .2em; }
+.about-page .about__heading { max-width: 660px; color: #ffc6d2; font: 800 clamp(46px, 5vw, 76px)/.94 'Big Shoulders Display', sans-serif; text-transform: uppercase; }
+.about-page .about__bio { gap: 14px; }
+.about-page .about__bio p { color: #a58d93; font: 11px/1.85 'Space Mono', monospace; }
+.about-page .about__bio strong { color: #f5dce1; }
+.about-page .about__currently { padding: 17px 0 0; border: 0; border-top: 1px solid #40141e; border-radius: 0; background: transparent; }
+.about-page .about__currently-heading { font: 8px 'Space Mono', monospace; letter-spacing: .16em; }
+.about-page .about__currently-item { color: #a58d93; font: 10px 'Space Mono', monospace; }
+.about-page .about__edu-label, .about-page .about__edu-degree, .about-page .about__edu-school { font-family: 'Space Mono', monospace; }
+.about-page .about__edu-label { color: #ed1744; font-size: 8px; }
+.about-page .about__edu-degree { color: #f5dce1; font-size: 10px; }
+.about-page .about__edu-school { color: #9e858c; font-size: 9px; }
+.about-page .about__resume-btn { border-color: #8b1c34; border-radius: 2px; background: transparent; font: 9px 'Space Mono', monospace; text-transform: uppercase; }
+.about-page .about__resume-btn:hover { color: #080506; background: #ffc6d2; border-color: #ffc6d2; }
+.about-page .about__right { position: static; display: block; }
+.about__portrait-frame { margin: 0; position: relative; padding: 9px; border: 1px solid #a51938; background: #080607; }
+.about__portrait-frame::before, .about__portrait-frame::after { content: ''; position: absolute; width: 12px; height: 12px; border-color: #ed1744; border-style: solid; z-index: 1; }
+.about__portrait-frame::before { left: 7px; top: 7px; border-width: 1px 0 0 1px; }
+.about__portrait-frame::after { right: 7px; bottom: 7px; border-width: 0 1px 1px 0; }
+.about__portrait-frame img { display: block; width: 100%; aspect-ratio: .78; object-fit: cover; filter: grayscale(1) sepia(.8) hue-rotate(285deg) saturate(2.4) brightness(.7) contrast(1.15); opacity: .8; }
+.about__portrait-frame figcaption { display: flex; justify-content: space-between; gap: 8px; padding: 12px 3px 2px; color: #735860; font: 7px 'Space Mono', monospace; letter-spacing: .08em; }
+
 /* Responsive */
 @media (max-width: 1024px) {
   .about__inner {
@@ -240,6 +266,10 @@
     grid-template-columns: repeat(3, 1fr);
     position: static;
   }
+}
+@media (max-width: 700px) {
+  .about-page .about__inner { grid-template-columns: 1fr; padding: 140px 25px 100px; }
+  .about-page .about__right { max-width: 350px; margin: 0 auto; }
 }
 
 @media (max-width: 640px) {

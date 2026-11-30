@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import Navbar from './components/layout/Navbar';
 import Footer from './components/layout/Footer';
 import HomePage from './pages/HomePage';
@@ -8,6 +8,9 @@ import ScrollToHash from './components/layout/ScrollToHash';
 // Route-level code splitting for non-critical pages
 const ProjectsPage = lazy(() => import('./pages/ProjectsPage'));
 const ProjectDetailPage = lazy(() => import('./pages/ProjectDetailPage'));
+const AboutPage = lazy(() => import('./pages/AboutPage'));
+const ContactPage = lazy(() => import('./pages/ContactPage'));
+const BlogPage = lazy(() => import('./pages/BlogPage'));
 
 // Loading fallback — minimal to avoid layout shift
 const PageLoader = () => (
@@ -29,6 +32,11 @@ const PageLoader = () => (
   </div>
 );
 
+const RouteFooter = () => {
+  const { pathname } = useLocation();
+  return pathname === '/contact' ? null : <Footer />;
+};
+
 function App() {
   return (
     <BrowserRouter>
@@ -40,16 +48,17 @@ function App() {
           <Route path="/home" element={<Navigate to="/" replace />} />
           <Route path="/projects" element={<ProjectsPage />} />
           <Route path="/projects/:slug" element={<ProjectDetailPage />} />
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="/contact" element={<ContactPage />} />
+          <Route path="/blog" element={<BlogPage />} />
           {/* Legacy route redirects */}
           <Route path="/project" element={<Navigate to="/projects" replace />} />
-          <Route path="/about" element={<Navigate to="/#about" replace />} />
-          <Route path="/contact" element={<Navigate to="/#contact" replace />} />
           <Route path="/portfolio" element={<Navigate to="/" replace />} />
           {/* 404 fallback */}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense>
-      <Footer />
+      <RouteFooter />
     </BrowserRouter>
   );
 }
