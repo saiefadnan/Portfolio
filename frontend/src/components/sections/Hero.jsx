@@ -26,6 +26,7 @@ const Hero = () => {
       </Suspense>
     </ParticlePortraitBoundary>
     <div className="hero__panel">
+      <div className="hero__scan" aria-hidden="true"><span /></div>
       <div className="hero__copy">
         <p className="hero__overline">{personal.role.toUpperCase()} &nbsp;·&nbsp; DHAKA, BANGLADESH</p>
         <h1

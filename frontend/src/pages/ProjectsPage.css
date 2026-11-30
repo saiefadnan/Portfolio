@@ -192,14 +192,14 @@ html[data-motion="off"] .projects-page .project-card { animation: none !importan
   }
 }
 
-@media (max-width: 640px) {
-  .projects-page__inner { padding: 85px 18px 100px; }
+@media (max-width: 650px) {
+  .projects-page__inner { padding: 112px 18px 110px; }
   .projects-page__layout { display: block; }
   .projects-page__index { display: none; }
-  .projects-page .project-card { grid-template-columns: 100px minmax(0,1fr); gap: 12px; padding: 16px 4px; }
-  .projects-page .project-card__title { font-size: 22px; }
-  .projects-page .project-card__tagline { font-size: 8px; }
-  .projects-page__grid {
-    grid-template-columns: 1fr;
-  }
+  .projects-page__filters { padding-bottom: 14px; }
+  .projects-page__grid { padding: 4vh 0 16vh; }
+  .projects-page .project-card { display: flex; flex-direction: column; gap: 14px; padding: 22px 0; }
+  .projects-page .project-card__image-wrap { aspect-ratio: 16 / 10; }
+  .projects-page .project-card__title { font-size: 28px; }
+  .projects-page .project-card__tagline { font-size: 9px; }
 }
