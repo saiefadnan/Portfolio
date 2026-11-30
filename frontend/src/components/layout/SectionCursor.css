@@ -17,6 +17,8 @@ html.has-section-cursor * { cursor: none !important; }
 }
 
 .section-cursor.is-visible { opacity: 1; }
+.section-cursor__follower { position: fixed; z-index: 999; top: 0; left: 0; width: 28px; height: 28px; border: 1px solid rgba(255,198,210,.32); border-radius: 50%; opacity: 0; pointer-events: none; transition: opacity 180ms ease; }
+.section-cursor__follower.is-visible { opacity: 1; }
 .section-cursor::before,
 .section-cursor::after {
   content: '';
@@ -30,9 +32,9 @@ html.has-section-cursor * { cursor: none !important; }
 .section-cursor { background: radial-gradient(circle, #fff 0 8px, rgba(255,239,243,.92) 9px, rgba(255,220,229,.7) 11px, transparent 12px); }
 
 @media (pointer: coarse) {
-  .section-cursor { display: none; }
+  .section-cursor, .section-cursor__follower { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .section-cursor { transition: none; }
+  .section-cursor, .section-cursor__follower { transition: none; }
 }

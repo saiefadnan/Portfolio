@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import projects from '../data/projects';
 import ProjectCard from '../components/ui/ProjectCard';
+import { gsap, prefersReducedMotion } from '../animations/gsap';
 import { useSEO } from '../utils/useSEO';
 import './ProjectsPage.css';
 
@@ -15,6 +16,8 @@ const CATEGORIES = [
 
 const ProjectsPage = () => {
   const [activeCategory, setActiveCategory] = useState('all');
+  const gridRef = useRef(null);
+  const previousCategory = useRef('all');
 
   useSEO({
     title: 'Projects',
@@ -27,6 +30,21 @@ const ProjectsPage = () => {
     activeCategory === 'all'
       ? projects
       : projects.filter((p) => p.category === activeCategory);
+
+  useLayoutEffect(() => {
+    if (previousCategory.current === activeCategory) return undefined;
+    previousCategory.current = activeCategory;
+    if (prefersReducedMotion()) return undefined;
+    const cards = gridRef.current?.querySelectorAll('.project-card');
+    if (!cards?.length) return undefined;
+    const context = gsap.context(() => {
+      gsap.fromTo(cards,
+        { autoAlpha: 0, y: 18 },
+        { autoAlpha: 1, y: 0, duration: 0.5, stagger: 0.045, ease: 'power2.out', clearProps: 'transform,opacity,visibility' },
+      );
+    }, gridRef);
+    return () => context.revert();
+  }, [activeCategory]);
 
   return (
     <main id="main-content" className="projects-page">
@@ -55,7 +73,7 @@ const ProjectsPage = () => {
               ))}
             </div>
             {filtered.length > 0 ? (
-              <div className="projects-page__grid" aria-live="polite" aria-label="Filtered projects">
+              <div ref={gridRef} className="projects-page__grid" aria-live="polite" aria-label="Filtered projects">
                 {filtered.map((project) => <ProjectCard key={project.id} project={project} variant="full" />)}
               </div>
             ) : <p className="projects-page__empty">No projects found in this category.</p>}

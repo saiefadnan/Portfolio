@@ -17,7 +17,10 @@ const ParticlePortrait = ({ className = '', particleCount, particleSize = 1.8 })
   const pointer = useRef({ x: -10, y: -10, active: false });
   const reducedMotion = useReducedMotion();
   const [responsiveCount, setResponsiveCount] = useState(readParticleCount);
-  const count = particleCount ?? responsiveCount;
+  const [performanceTier, setPerformanceTier] = useState(() => document.documentElement.dataset.performanceTier || 'high');
+  const [motionEnabled, setMotionEnabled] = useState(() => document.documentElement.dataset.motion !== 'off');
+  const count = particleCount ?? Math.round(responsiveCount * (performanceTier === 'saver' ? 0.4 : performanceTier === 'med' ? 0.7 : 1));
+  const staticMotion = reducedMotion || !motionEnabled;
   const data = useParticleData(count);
 
   useEffect(() => {
@@ -25,6 +28,17 @@ const ParticlePortrait = ({ className = '', particleCount, particleSize = 1.8 })
     const updateCount = () => setResponsiveCount(media.matches ? particleCounts.mobile : particleCounts.desktop);
     media.addEventListener('change', updateCount);
     return () => media.removeEventListener('change', updateCount);
+  }, []);
+
+  useEffect(() => {
+    const setTier = (event) => setPerformanceTier(event.detail);
+    const setMotion = (event) => setMotionEnabled(event.detail);
+    window.addEventListener('portfolio-performance-change', setTier);
+    window.addEventListener('portfolio-motion-change', setMotion);
+    return () => {
+      window.removeEventListener('portfolio-performance-change', setTier);
+      window.removeEventListener('portfolio-motion-change', setMotion);
+    };
   }, []);
 
   useEffect(() => {
@@ -37,6 +51,7 @@ const ParticlePortrait = ({ className = '', particleCount, particleSize = 1.8 })
     let width = 0;
     let height = 0;
     let scale = 1;
+    let pointerInfluence = 0;
     const start = performance.now();
     const pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
     const resize = () => {
@@ -53,19 +68,25 @@ const ParticlePortrait = ({ className = '', particleCount, particleSize = 1.8 })
 
     const draw = (now) => {
       context.clearRect(0, 0, width, height);
-      const elapsed = reducedMotion ? 0 : (now - start) / 1000;
+      const elapsed = staticMotion ? 0 : (now - start) / 1000;
       const originX = width * 0.5;
       const originY = height * 0.5;
       const mouse = pointer.current;
+      pointerInfluence += ((mouse.active && !staticMotion ? 1 : 0) - pointerInfluence) * 0.085;
       context.globalCompositeOperation = 'lighter';
       for (let index = 0; index < data.count; index += 1) {
         const offset = index * 3;
         const seed = data.seeds[index];
-        let x = data.positions[offset];
-        let y = data.positions[offset + 1];
-        if (!reducedMotion) {
+        const reveal = staticMotion ? 1 : Math.max(0, Math.min(1, (elapsed - seed * 0.48) / 1.15));
+        if (reveal <= 0) continue;
+        const depth = data.positions[offset + 2];
+        let x = data.positions[offset] * reveal;
+        let y = data.positions[offset + 1] * reveal;
+        if (!staticMotion) {
           x += Math.cos(elapsed * 0.9 + seed * 8) * 0.0035;
           y += Math.sin(elapsed * 1.4 + seed * 9) * 0.005;
+          x += depth * ((mouse.x - originX) / Math.max(width, 1)) * 0.06 * pointerInfluence;
+          y -= depth * ((mouse.y - originY) / Math.max(height, 1)) * 0.06 * pointerInfluence;
           if (data.dust[index] > 0.5) {
             x += Math.sin(elapsed * 0.55 + seed * 18) * 0.025;
             y += Math.cos(elapsed * 0.7 + seed * 13) * 0.028;
@@ -73,13 +94,13 @@ const ParticlePortrait = ({ className = '', particleCount, particleSize = 1.8 })
         }
         let px = originX + x * scale;
         let py = originY - y * scale;
-        if (mouse.active && !reducedMotion) {
+        if (pointerInfluence > 0.005 && !staticMotion) {
           const dx = px - mouse.x;
           const dy = py - mouse.y;
           const distance = Math.hypot(dx, dy);
           const radius = Math.min(width, height) * 0.19;
           if (distance > 0 && distance < radius) {
-            const force = (1 - distance / radius) * 22;
+            const force = (1 - distance / radius) * 22 * pointerInfluence;
             px += (dx / distance) * force;
             py += (dy / distance) * force;
           }
@@ -89,32 +110,32 @@ const ParticlePortrait = ({ className = '', particleCount, particleSize = 1.8 })
         const green = Math.round(Math.max(0, Math.min(255, linearToSrgb(data.colors[colorOffset + 1]) * 255)));
         const blue = Math.round(Math.max(0, Math.min(255, linearToSrgb(data.colors[colorOffset + 2]) * 255)));
         const dust = data.dust[index] > 0.5;
-        const twinkle = reducedMotion ? 1 : 0.88 + Math.sin(elapsed * 2 + seed * 24) * 0.12;
+        const twinkle = staticMotion ? 1 : 0.88 + Math.sin(elapsed * 2 + seed * 24) * 0.12;
         const brightness = (red * 0.2126 + green * 0.7152 + blue * 0.0722) / 255;
         const size = (dust ? particleSize * 0.68 : particleSize * (0.78 + brightness * 0.62)) * twinkle;
-        const alpha = (dust ? 0.56 : 0.76 + brightness * 0.24) * twinkle;
+        const alpha = (dust ? 0.56 : 0.76 + brightness * 0.24) * twinkle * reveal;
         context.fillStyle = `rgba(${red},${green},${blue},${alpha})`;
         context.beginPath();
         context.arc(px, py, size, 0, Math.PI * 2);
         context.fill();
       }
       context.globalCompositeOperation = 'source-over';
-      if (!reducedMotion) frame = requestAnimationFrame(draw);
+      if (!staticMotion) frame = requestAnimationFrame(draw);
     };
 
     resize();
     const observer = new ResizeObserver(() => {
       resize();
-      if (reducedMotion) draw(performance.now());
+      if (staticMotion) draw(performance.now());
     });
     observer.observe(container);
     draw(start);
-    if (!reducedMotion) frame = requestAnimationFrame(draw);
+    if (!staticMotion) frame = requestAnimationFrame(draw);
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
     };
-  }, [data, particleSize, reducedMotion]);
+  }, [data, particleSize, staticMotion]);
 
   const handlePointer = (event) => {
     const bounds = canvasRef.current?.getBoundingClientRect();

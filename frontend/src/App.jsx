@@ -5,6 +5,8 @@ import Footer from './components/layout/Footer';
 import HomePage from './pages/HomePage';
 import ScrollToHash from './components/layout/ScrollToHash';
 import SectionCursor from './components/layout/SectionCursor';
+import RouteMotion from './components/layout/RouteMotion';
+import IntroLoader from './components/layout/IntroLoader';
 
 // Route-level code splitting for non-critical pages
 const ProjectsPage = lazy(() => import('./pages/ProjectsPage'));
@@ -44,6 +46,8 @@ function App() {
       <ScrollToHash />
       <Navbar />
       <SectionCursor />
+      <RouteMotion />
+      <IntroLoader />
       <Suspense fallback={<PageLoader />}>
         <Routes>
           <Route path="/" element={<HomePage />} />
