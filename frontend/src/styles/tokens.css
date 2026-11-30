@@ -4,6 +4,10 @@
    ============================================================ */
 
 :root {
+  --theme-accent: #ed1744;
+  --theme-accent-light: #ffc6d2;
+  --theme-accent-dim: #b91638;
+  --theme-accent-hue: 347;
   /* ----------------------------------------------------------
      Color Palette
      ---------------------------------------------------------- */
@@ -16,18 +20,18 @@
   --color-surface-3:    #27161a;
 
   /* Borders */
-  --color-border:       #39131c;
-  --color-border-hover: #812238;
+  --color-border:       color-mix(in srgb, var(--theme-accent) 20%, #160d10);
+  --color-border-hover: color-mix(in srgb, var(--theme-accent) 52%, #240d13);
 
   /* Primary — Indigo */
-  --color-primary:      #f32855;
-  --color-primary-dim:  #d51e48;
-  --color-primary-glow: rgba(243, 40, 85, 0.12);
-  --color-primary-glow-strong: rgba(243, 40, 85, 0.24);
+  --color-primary:      var(--theme-accent);
+  --color-primary-dim:  var(--theme-accent-dim);
+  --color-primary-glow: color-mix(in srgb, var(--theme-accent) 12%, transparent);
+  --color-primary-glow-strong: color-mix(in srgb, var(--theme-accent) 24%, transparent);
 
   /* Accent — Violet */
-  --color-accent:       #ffc6d2;
-  --color-accent-dim:   #f393a8;
+  --color-accent:       var(--theme-accent-light);
+  --color-accent-dim:   color-mix(in srgb, var(--theme-accent-light) 68%, #705c62);
 
   /* Status colors */
   --color-success:      #10b981;
@@ -42,8 +46,8 @@
   --color-text-inverse: #070607;
 
   /* Links */
-  --color-link:         #ffc6d2;
-  --color-link-hover:   #ffe6eb;
+  --color-link:         var(--theme-accent-light);
+  --color-link-hover:   color-mix(in srgb, var(--theme-accent-light) 70%, #fff);
 
   /* ----------------------------------------------------------
      Typography

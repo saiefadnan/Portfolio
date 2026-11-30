@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react';
 import * as THREE from 'three';
 import portraitUrl from '../../assets/portrait.png';
 
-const DESKTOP_COUNT = 22000;
-const MOBILE_COUNT = 8500;
+const DESKTOP_COUNT = 14000;
+const MOBILE_COUNT = 6500;
 const BLACK_THRESHOLD = 10;
 
 function randomColor(luminance, red, blue) {

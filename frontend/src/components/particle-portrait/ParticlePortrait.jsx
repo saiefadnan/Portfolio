@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { particleCounts, useParticleData } from './useParticleData';
 import './particle-portrait.css';
@@ -22,6 +22,18 @@ const ParticlePortrait = ({ className = '', particleCount, particleSize = 1.8 })
   const count = particleCount ?? Math.round(responsiveCount * (performanceTier === 'saver' ? 0.4 : performanceTier === 'med' ? 0.7 : 1));
   const staticMotion = reducedMotion || !motionEnabled;
   const data = useParticleData(count);
+  const renderData = useMemo(() => {
+    if (!data) return null;
+    const brightness = new Float32Array(data.count);
+    for (let index = 0; index < data.count; index += 1) {
+      const offset = index * 3;
+      const red = Math.round(Math.max(0, Math.min(255, linearToSrgb(data.colors[offset]) * 255)));
+      const green = Math.round(Math.max(0, Math.min(255, linearToSrgb(data.colors[offset + 1]) * 255)));
+      const blue = Math.round(Math.max(0, Math.min(255, linearToSrgb(data.colors[offset + 2]) * 255)));
+      brightness[index] = (red * 0.2126 + green * 0.7152 + blue * 0.0722) / 255;
+    }
+    return { brightness };
+  }, [data]);
 
   useEffect(() => {
     const media = window.matchMedia('(max-width: 680px)');
@@ -52,8 +64,25 @@ const ParticlePortrait = ({ className = '', particleCount, particleSize = 1.8 })
     let height = 0;
     let scale = 1;
     let pointerInfluence = 0;
+    let lastFrame = 0;
     const start = performance.now();
-    const pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
+    const pixelRatio = Math.min(window.devicePixelRatio || 1, 1.25);
+    const sprites = Array.from({ length: 8 }, (_, index) => {
+      const sprite = document.createElement('canvas');
+      sprite.width = 24;
+      sprite.height = 24;
+      const spriteContext = sprite.getContext('2d');
+      const hue = 350 - index * 2;
+      const lightness = 38 + index * 4;
+      const glow = spriteContext.createRadialGradient(12, 12, 0, 12, 12, 12);
+      glow.addColorStop(0, `hsla(${hue},100%,${Math.min(90, lightness + 32)}%,1)`);
+      glow.addColorStop(0.22, `hsla(${hue},100%,${lightness + 12}%,.95)`);
+      glow.addColorStop(0.62, `hsla(${hue},100%,${lightness}%,.58)`);
+      glow.addColorStop(1, `hsla(${hue},100%,${lightness}%,0)`);
+      spriteContext.fillStyle = glow;
+      spriteContext.fillRect(0, 0, 24, 24);
+      return sprite;
+    });
     const resize = () => {
       const bounds = container.getBoundingClientRect();
       width = bounds.width;
@@ -67,12 +96,23 @@ const ParticlePortrait = ({ className = '', particleCount, particleSize = 1.8 })
     };
 
     const draw = (now) => {
+      const frameInterval = pointer.current.active ? 16 : 24;
+      if (!staticMotion && now - lastFrame < frameInterval) {
+        frame = requestAnimationFrame(draw);
+        return;
+      }
+      lastFrame = now;
       context.clearRect(0, 0, width, height);
       const elapsed = staticMotion ? 0 : (now - start) / 1000;
       const originX = width * 0.5;
       const originY = height * 0.5;
       const mouse = pointer.current;
       pointerInfluence += ((mouse.active && !staticMotion ? 1 : 0) - pointerInfluence) * 0.085;
+      const breath = staticMotion ? 1 : 1 + Math.sin(elapsed * 0.75) * 0.004;
+      context.save();
+      context.translate(originX, originY);
+      context.scale(breath, breath);
+      context.translate(-originX, -originY);
       context.globalCompositeOperation = 'lighter';
       for (let index = 0; index < data.count; index += 1) {
         const offset = index * 3;
@@ -82,44 +122,41 @@ const ParticlePortrait = ({ className = '', particleCount, particleSize = 1.8 })
         const depth = data.positions[offset + 2];
         let x = data.positions[offset] * reveal;
         let y = data.positions[offset + 1] * reveal;
-        if (!staticMotion) {
-          x += Math.cos(elapsed * 0.9 + seed * 8) * 0.0035;
-          y += Math.sin(elapsed * 1.4 + seed * 9) * 0.005;
-          x += depth * ((mouse.x - originX) / Math.max(width, 1)) * 0.06 * pointerInfluence;
-          y -= depth * ((mouse.y - originY) / Math.max(height, 1)) * 0.06 * pointerInfluence;
-          if (data.dust[index] > 0.5) {
+        x += depth * ((mouse.x - originX) / Math.max(width, 1)) * 0.06 * pointerInfluence;
+        y -= depth * ((mouse.y - originY) / Math.max(height, 1)) * 0.06 * pointerInfluence;
+        if (!staticMotion && data.dust[index] > 0.5) {
             x += Math.sin(elapsed * 0.55 + seed * 18) * 0.025;
             y += Math.cos(elapsed * 0.7 + seed * 13) * 0.028;
-          }
         }
         let px = originX + x * scale;
         let py = originY - y * scale;
         if (pointerInfluence > 0.005 && !staticMotion) {
           const dx = px - mouse.x;
           const dy = py - mouse.y;
-          const distance = Math.hypot(dx, dy);
           const radius = Math.min(width, height) * 0.19;
-          if (distance > 0 && distance < radius) {
-            const force = (1 - distance / radius) * 22 * pointerInfluence;
-            px += (dx / distance) * force;
-            py += (dy / distance) * force;
+          if (Math.abs(dx) < radius && Math.abs(dy) < radius) {
+            const distanceSquared = dx * dx + dy * dy;
+            if (distanceSquared > 0 && distanceSquared < radius * radius) {
+              const distance = Math.sqrt(distanceSquared);
+              const force = (1 - distance / radius) * 22 * pointerInfluence;
+              px += (dx / distance) * force;
+              py += (dy / distance) * force;
+            }
           }
         }
-        const colorOffset = offset;
-        const red = Math.round(Math.max(0, Math.min(255, linearToSrgb(data.colors[colorOffset]) * 255)));
-        const green = Math.round(Math.max(0, Math.min(255, linearToSrgb(data.colors[colorOffset + 1]) * 255)));
-        const blue = Math.round(Math.max(0, Math.min(255, linearToSrgb(data.colors[colorOffset + 2]) * 255)));
         const dust = data.dust[index] > 0.5;
-        const twinkle = staticMotion ? 1 : 0.88 + Math.sin(elapsed * 2 + seed * 24) * 0.12;
-        const brightness = (red * 0.2126 + green * 0.7152 + blue * 0.0722) / 255;
+        const brightness = renderData.brightness[index];
+        const twinkle = staticMotion ? 1 : 0.97 + Math.sin(elapsed * 2) * 0.03;
         const size = (dust ? particleSize * 0.68 : particleSize * (0.78 + brightness * 0.62)) * twinkle;
         const alpha = (dust ? 0.56 : 0.76 + brightness * 0.24) * twinkle * reveal;
-        context.fillStyle = `rgba(${red},${green},${blue},${alpha})`;
-        context.beginPath();
-        context.arc(px, py, size, 0, Math.PI * 2);
-        context.fill();
+        const spriteIndex = Math.min(sprites.length - 1, Math.floor(brightness * sprites.length));
+        context.globalAlpha = alpha;
+        const diameter = size * 2.4;
+        context.drawImage(sprites[spriteIndex], px - diameter / 2, py - diameter / 2, diameter, diameter);
       }
+      context.restore();
       context.globalCompositeOperation = 'source-over';
+      context.globalAlpha = 1;
       if (!staticMotion) frame = requestAnimationFrame(draw);
     };
 
@@ -135,7 +172,7 @@ const ParticlePortrait = ({ className = '', particleCount, particleSize = 1.8 })
       cancelAnimationFrame(frame);
       observer.disconnect();
     };
-  }, [data, particleSize, staticMotion]);
+  }, [data, renderData, particleSize, staticMotion]);
 
   const handlePointer = (event) => {
     const bounds = canvasRef.current?.getBoundingClientRect();
