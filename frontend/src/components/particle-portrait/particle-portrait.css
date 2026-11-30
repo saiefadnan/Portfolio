@@ -14,7 +14,7 @@
 .particle-portrait__fallback { display: block; width: 100%; height: 100%; }
 
 @media (max-width: 650px) {
-  .particle-portrait { top: 2%; left: 13%; width: 82%; height: 78%; }
+  .particle-portrait { top: 11%; left: 4%; width: 92%; height: 48%; }
 }
 
 @media (prefers-reduced-motion: reduce) {

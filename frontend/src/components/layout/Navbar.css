@@ -52,18 +52,16 @@
 .site-nav__panel footer svg { width: 17px; height: 17px; }
 .site-nav__scrim { position: fixed; inset: 0; z-index: 215; border: 0; background: transparent; cursor: default; }
 @media (max-width: 650px) {
-  .site-mark { top: 19px; left: 18px; font-size: 18px; }
-  .site-contact { bottom: 17px; left: 18px; font-size: 9px; }
-  .site-contact__time-label { margin-top: 8px; }
-  .site-contact--home { right: 18px; bottom: 17px; left: auto; }
+  .site-mark { top: 16px; left: 18px; font-size: 18px; }
+  .site-contact { display: none; }
   .site-page-title { top: 15px; right: 18px; font-size: 48px; }
-  .site-nav { right: 14px; width: min(275px, calc(100vw - 74px)); }
-  .site-nav--home { top: 12px; }
-  .site-nav--page { bottom: 13px; }
-  .site-nav__pulse { left: -40px; top: 10px; width: 30px; }
-  .site-nav__pulse svg { width: 30px; height: 20px; }
+  .site-nav { right: 14px; width: min(295px, calc(100vw - 74px)); }
+  .site-nav--home, .site-nav--page { top: auto; bottom: 13px; }
+  .site-nav--home .site-nav__panel { top: auto; bottom: 54px; border-top: 1px solid color-mix(in srgb, var(--theme-accent) 40%, #0d0d0f); border-bottom: 0; border-radius: 10px 10px 0 0; }
+  .site-nav__pulse { left: -46px; top: 10px; width: 32px; }
+  .site-nav__pulse svg { width: 32px; height: 22px; }
   .site-nav__trigger { min-height: 50px; }
   .site-nav__icon { width: 34px; height: 34px; }
-  .site-nav__panel { top: 50px; padding: 17px; max-height: calc(100svh - 80px); overflow-y: auto; }
+  .site-nav__panel { bottom: 54px; top: auto; padding: 17px; max-height: calc(100svh - 86px); overflow-y: auto; }
   .site-nav__panel nav a { padding: 13px 11px; }
 }
