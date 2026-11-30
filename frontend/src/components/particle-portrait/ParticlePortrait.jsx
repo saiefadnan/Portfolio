@@ -57,6 +57,7 @@ const ParticlePortrait = ({ className = '', particleCount, particleSize = 1.8 })
       const originX = width * 0.5;
       const originY = height * 0.5;
       const mouse = pointer.current;
+      context.globalCompositeOperation = 'lighter';
       for (let index = 0; index < data.count; index += 1) {
         const offset = index * 3;
         const seed = data.seeds[index];
@@ -89,13 +90,15 @@ const ParticlePortrait = ({ className = '', particleCount, particleSize = 1.8 })
         const blue = Math.round(Math.max(0, Math.min(255, linearToSrgb(data.colors[colorOffset + 2]) * 255)));
         const dust = data.dust[index] > 0.5;
         const twinkle = reducedMotion ? 1 : 0.88 + Math.sin(elapsed * 2 + seed * 24) * 0.12;
-        const size = (dust ? particleSize * 0.62 : particleSize) * twinkle;
-        const alpha = (dust ? 0.45 : 0.9) * twinkle;
+        const brightness = (red * 0.2126 + green * 0.7152 + blue * 0.0722) / 255;
+        const size = (dust ? particleSize * 0.68 : particleSize * (0.78 + brightness * 0.62)) * twinkle;
+        const alpha = (dust ? 0.56 : 0.76 + brightness * 0.24) * twinkle;
         context.fillStyle = `rgba(${red},${green},${blue},${alpha})`;
         context.beginPath();
         context.arc(px, py, size, 0, Math.PI * 2);
         context.fill();
       }
+      context.globalCompositeOperation = 'source-over';
       if (!reducedMotion) frame = requestAnimationFrame(draw);
     };
 

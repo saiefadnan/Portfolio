@@ -32,7 +32,14 @@ const Hero = () => {
         </div>
       </div>
       <div className="hero__ticker" aria-label="Availability and technology">
-        <span><i /> OPEN</span><b>·</b><span className="hero__ticker-tag">RENDERING</span><span>REACT / NODE / FLUTTER</span><b>·</b><span className="hero__ticker-tag">CORE_ID</span><span>SOFTWARE ENGINEER</span>
+        <div className="hero__ticker-track">
+          <div className="hero__ticker-group">
+            <span><i /> OPEN</span><b>·</b><span className="hero__ticker-tag">RENDERING</span><span>REACT / NODE / FLUTTER</span><b>·</b><span className="hero__ticker-tag">CORE_ID</span><span>SOFTWARE ENGINEER</span>
+          </div>
+          <div className="hero__ticker-group" aria-hidden="true">
+            <span><i /> OPEN</span><b>·</b><span className="hero__ticker-tag">RENDERING</span><span>REACT / NODE / FLUTTER</span><b>·</b><span className="hero__ticker-tag">CORE_ID</span><span>SOFTWARE ENGINEER</span>
+          </div>
+        </div>
       </div>
     </div>
     <div className="hero__stats">

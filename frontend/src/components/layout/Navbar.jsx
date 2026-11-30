@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { FiActivity, FiGrid, FiX, FiGithub, FiLinkedin } from 'react-icons/fi';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { personal } from '../../data/personal';
 import './Navbar.css';
 
@@ -17,7 +17,6 @@ const Navbar = () => {
   const [clock, setClock] = useState('');
   const [design, setDesign] = useState('HOME PARTICLES');
   const location = useLocation();
-  const navigate = useNavigate();
   const home = location.pathname === '/';
   const current = location.pathname.startsWith('/projects') ? (location.pathname === '/projects' ? 'PROJECTS' : 'CASE STUDY') : location.pathname === '/blog' ? 'BLOG' : location.pathname === '/contact' || location.hash === '#contact' ? 'CONTACT' : location.pathname === '/about' || location.hash === '#about' ? 'ABOUT' : 'HOME';
   const index = current === 'HOME' ? '1' : current === 'ABOUT' ? '2' : current === 'PROJECTS' || current === 'CASE STUDY' ? '3' : current === 'BLOG' ? '4' : '5';
@@ -28,20 +27,6 @@ const Navbar = () => {
     const timer = setInterval(update, 30000);
     return () => clearInterval(timer);
   }, []);
-
-  const go = (event, to) => {
-    setOpen(false);
-    if (!to.includes('#')) return;
-    event.preventDefault();
-    const hash = to.split('#')[1];
-    if (location.pathname !== '/') {
-      navigate(`/#${hash}`);
-      setTimeout(() => document.getElementById(hash)?.scrollIntoView({ behavior: 'smooth' }), 100);
-    } else {
-      document.getElementById(hash)?.scrollIntoView({ behavior: 'smooth' });
-      window.history.replaceState(null, '', `/#${hash}`);
-    }
-  };
 
   const chooseDesign = (name) => {
     setDesign(name);
@@ -66,7 +51,7 @@ const Navbar = () => {
         {open && <div className="site-nav__panel">
           <header><strong>Menu</strong><small>NAVIGATION</small></header>
           <nav aria-label="Main navigation">
-            {links.map((item) => <Link key={item.number} to={item.to} onClick={(event) => go(event, item.to)}><small>[{item.number}]</small><b>{item.label}</b><i /></Link>)}
+            {links.map((item) => <Link key={item.number} to={item.to} onClick={() => setOpen(false)}><small>[{item.number}]</small><b>{item.label}</b><i /></Link>)}
           </nav>
           <div className="site-nav__designs"><span>DESIGNS <small>04</small></span><div>{designs.map((name, index) => <button key={name} type="button" className={design === name ? 'is-selected' : ''} onClick={() => chooseDesign(name)}><small>0{index + 1}</small>{name}<i /></button>)}</div></div>
           <footer>

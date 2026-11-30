@@ -1,9 +1,5 @@
 import { useEffect } from 'react';
 import Hero from '../components/sections/Hero';
-import SelectedWork from '../components/sections/SelectedWork';
-import AboutSection from '../components/sections/AboutSection';
-import TechStack from '../components/sections/TechStack';
-import ContactSection from '../components/sections/ContactSection';
 import { useSEO } from '../utils/useSEO';
 
 // JSON-LD structured data for SEO
@@ -63,10 +59,6 @@ const HomePage = () => {
   return (
     <main id="main-content">
       <Hero />
-      <SelectedWork />
-      <AboutSection />
-      <TechStack />
-      <ContactSection />
     </main>
   );
 };
