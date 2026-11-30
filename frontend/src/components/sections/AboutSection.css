@@ -249,13 +249,15 @@
 .about-page .about__resume-btn { border-color: var(--color-border-hover); border-radius: 2px; background: transparent; font: 9px 'Space Mono', monospace; text-transform: uppercase; }
 .about-page .about__resume-btn:hover { color: var(--color-text-inverse); background: var(--theme-accent-light); border-color: var(--theme-accent-light); }
 .about-page .about__right { position: static; display: block; }
-.about__portrait-frame { margin: 0; position: relative; padding: 9px; border: 1px solid color-mix(in srgb, var(--theme-accent) 68%, #0d0d0f); background: var(--color-bg); }
-.about__portrait-frame::before, .about__portrait-frame::after { content: ''; position: absolute; width: 12px; height: 12px; border-color: var(--theme-accent); border-style: solid; z-index: 1; }
-.about__portrait-frame::before { left: 7px; top: 7px; border-width: 1px 0 0 1px; }
-.about__portrait-frame::after { right: 7px; bottom: 7px; border-width: 0 1px 1px 0; }
-.about__portrait-frame img { display: block; width: 100%; aspect-ratio: .78; object-fit: cover; filter: grayscale(1) sepia(.8) hue-rotate(calc((var(--theme-accent-hue, 347) - 50) * 1deg)) saturate(2.4) brightness(.7) contrast(1.15); opacity: .8; }
-:root[data-core-theme="white"] .about__portrait-frame img { filter: grayscale(1) brightness(.85) contrast(1.15); }
-.about__portrait-frame figcaption { display: flex; justify-content: space-between; gap: 8px; padding: 12px 3px 2px; color: var(--color-text-muted); font: 7px 'Space Mono', monospace; letter-spacing: .08em; }
+.about__portrait-frame { margin: 0; position: relative; padding: 9px; border: 1px solid color-mix(in srgb, var(--theme-accent) 44%, #18181b); background: #030303; }
+.about__portrait-frame::before, .about__portrait-frame::after { content: ''; position: absolute; width: 12px; height: 12px; border-color: var(--theme-accent); border-style: solid; z-index: 2; pointer-events: none; }
+.about__portrait-frame::before { left: 6px; top: 6px; border-width: 1px 0 0 1px; }
+.about__portrait-frame::after { right: 6px; bottom: 6px; border-width: 0 1px 1px 0; }
+.about__portrait-crosshair { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.about__portrait-crosshair::before, .about__portrait-crosshair::after { content: ''; position: absolute; background: color-mix(in srgb, var(--color-text-primary) 12%, transparent); }
+.about__portrait-crosshair::before { left: -18px; right: -18px; top: 50%; height: 1px; }
+.about__portrait-crosshair::after { top: -18px; bottom: -18px; left: 50%; width: 1px; }
+.about__portrait-frame figcaption { position: relative; z-index: 2; display: flex; justify-content: space-between; gap: 8px; padding: 12px 3px 2px; color: var(--color-text-muted); font: 7px 'Space Mono', monospace; letter-spacing: .08em; }
 
 /* Responsive */
 @media (max-width: 1024px) {

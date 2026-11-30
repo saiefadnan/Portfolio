@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { gsap, prefersReducedMotion } from '../../animations/gsap';
+import { audioEngine } from '../../utils/audioEngine';
 import './IntroLoader.css';
 
 const IntroLoader = () => {
@@ -60,6 +61,7 @@ const IntroLoader = () => {
 
   const enter = () => {
     sessionStorage.setItem('adnan-portfolio-entered', '1');
+    audioEngine.startIfDefault();
     const finish = () => {
       setShow(false);
       window.__portfolioIntroActive = false;

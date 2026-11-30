@@ -1,12 +1,15 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { personal } from '../../data/personal';
 import projects from '../../data/projects';
+import { audioEngine } from '../../utils/audioEngine';
+import ScrambleText from '../ui/ScrambleText';
 import './Hero.css';
 import ParticlePortraitBoundary from '../particle-portrait/ParticlePortraitBoundary';
 const ParticlePortrait = lazy(() => import('../particle-portrait/ParticlePortrait'));
 
 const Hero = () => {
   const [design, setDesign] = useState('HOME PARTICLES');
+  const [headlineHoverKey, setHeadlineHoverKey] = useState(0);
   useEffect(() => {
     const onDesignChange = (event) => setDesign(event.detail);
     window.addEventListener('portfolio-design-change', onDesignChange);
@@ -25,7 +28,16 @@ const Hero = () => {
     <div className="hero__panel">
       <div className="hero__copy">
         <p className="hero__overline">{personal.role.toUpperCase()} &nbsp;·&nbsp; DHAKA, BANGLADESH</p>
-        <h1 className="hero__headline"><span>SOFTWARE</span><strong>ENGINEER</strong></h1>
+        <h1
+          className="hero__headline"
+          onPointerEnter={() => {
+            audioEngine.playHover();
+            setHeadlineHoverKey((k) => k + 1);
+          }}
+        >
+          <span><ScrambleText key={`line1-${headlineHoverKey}`} text="SOFTWARE" triggerOnMount={headlineHoverKey > 0} duration={480} /></span>
+          <strong><ScrambleText key={`line2-${headlineHoverKey}`} text="ENGINEER" triggerOnMount={headlineHoverKey > 0} duration={540} /></strong>
+        </h1>
         <div className="hero__intro">
           <span>[ WEB · MOBILE · AI ]</span>
           <p>I build useful digital products with considered interfaces, thoughtful engineering, and a focus on the details.</p>

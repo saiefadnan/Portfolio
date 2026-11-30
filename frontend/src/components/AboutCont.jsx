@@ -8,7 +8,7 @@ const AboutCont = () => {
         <div className="left">
             <h1>Who am I?</h1>
             <p>I'm a friendly full stack web & mobile app developer.</p>
-            <a href="https://drive.google.com/file/d/1OALDQLzabgUmezjvfwRXum0R_ftdRLp3/view?usp=drive_link" download="CV.pdf" target='_blank' rel='noopner noreferer'>
+            <a href="https://drive.google.com/file/d/1JluvRie6xHlZ7qrsddizUKQ3U2hNYFxV/view?usp=drive_link" download="CV.pdf" target='_blank' rel='noopner noreferer'>
                 <button className='btn' style={{display: 'flex', alignItems: 'center'}}><FaEye size={20} style={{marginRight:'1rem'}}/>View my CV</button>
             </a>
         </div>

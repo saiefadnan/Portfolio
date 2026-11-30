@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom';
 import { FiGithub, FiExternalLink } from 'react-icons/fi';
+import { audioEngine } from '../../utils/audioEngine';
 import Badge from './Badge';
+import ScrambleText from './ScrambleText';
 import './ProjectCard.css';
 
 /**
@@ -24,7 +26,11 @@ const ProjectCard = ({ project, variant = 'full' }) => {
   } = project;
 
   return (
-    <article id={`project-${slug}`} className={`project-card project-card--${variant}`}>
+    <article
+      id={`project-${slug}`}
+      className={`project-card project-card--${variant}`}
+      data-cursor-label="VIEW PROJECT"
+    >
       <Link
         to={`/projects/${slug}`}
         className="project-card__image-link"
@@ -54,8 +60,8 @@ const ProjectCard = ({ project, variant = 'full' }) => {
         </div>
 
         <h3 className="project-card__title">
-          <Link to={`/projects/${slug}`} className="project-card__title-link">
-            {title}
+          <Link to={`/projects/${slug}`} className="project-card__title-link" onClick={() => audioEngine.playClick()}>
+            <ScrambleText text={title} duration={360} />
           </Link>
         </h3>
 

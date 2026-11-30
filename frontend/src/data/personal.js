@@ -20,7 +20,7 @@ export const personal = {
   email: 'saiefadnan079@gmail.com',
   github: 'https://github.com/saiefadnan',
   linkedin: 'https://www.linkedin.com/in/saief-md-adnan-48293523a/',
-  resumeUrl: 'https://drive.google.com/file/d/1OALDQLzabgUmezjvfwRXum0R_ftdRLp3/view?usp=drive_link',
+  resumeUrl: 'https://drive.google.com/file/d/1JluvRie6xHlZ7qrsddizUKQ3U2hNYFxV/view?usp=drive_link',
   education: {
     degree: 'B.Sc. in Computer Science & Engineering',
     institution: 'Military Institute of Science and Technology (MIST)',

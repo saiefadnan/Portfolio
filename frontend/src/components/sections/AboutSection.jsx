@@ -1,6 +1,8 @@
 import { FiDownload } from 'react-icons/fi';
 import { personal } from '../../data/personal';
-import portrait from '../../assets/About.png';
+import portrait from '../../assets/portrait.png';
+import CrtPortrait from '../ui/CrtPortrait';
+import ScrambleText from '../ui/ScrambleText';
 import './AboutSection.css';
 
 const AboutSection = () => {
@@ -10,7 +12,7 @@ const AboutSection = () => {
         <div className="about__left">
           <div className="about__label" aria-hidden="true">01 / Introduction</div>
           <h2 className="about__heading" id="about-heading">
-            I build the front of things
+            <ScrambleText text="I build the front of things" duration={480} />
           </h2>
 
           <div className="about__bio">
@@ -65,7 +67,8 @@ const AboutSection = () => {
 
         <div className="about__right">
           <figure className="about__portrait-frame">
-            <img src={portrait} alt="Illustration of a software developer at work" />
+            <span className="about__portrait-crosshair" aria-hidden="true" />
+            <CrtPortrait src={portrait} alt="Interactive CRT portrait of Saief Md. Hossain Adnan" />
             <figcaption><span>ADNAN / SOFTWARE ENGINEER</span><span>{personal.location.toUpperCase()}</span></figcaption>
           </figure>
         </div>

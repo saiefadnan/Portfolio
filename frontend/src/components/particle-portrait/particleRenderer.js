@@ -3,6 +3,9 @@ const VERTEX_SHADER = `
   attribute float aSeed;
   attribute float aDust;
   attribute float aBrightness;
+  attribute float aSizeMul;
+  attribute float aShape;
+  attribute vec4 aDisp;
 
   uniform float uElapsed;
   uniform float uStatic;
@@ -11,66 +14,66 @@ const VERTEX_SHADER = `
   uniform float uPixelRatio;
   uniform float uPointSize;
   uniform float uMaxPointSize;
-  uniform vec2 uPointer;
-  uniform float uPointerInfluence;
+  uniform vec2 uTilt;
 
   varying float vBrightness;
   varying float vAlpha;
+  varying float vShape;
+  varying float vEnergy;
 
   void main() {
-    float reveal = mix(clamp((uElapsed - aSeed * 0.48) / 1.15, 0.0, 1.0), 1.0, uStatic);
+    float reveal = mix(clamp((uElapsed - aSeed * 0.45) / 1.1, 0.0, 1.0), 1.0, uStatic);
     if (reveal <= 0.0) {
       gl_Position = vec4(2.0, 2.0, 0.0, 1.0);
       gl_PointSize = 0.0;
-      vBrightness = 0.0;
       vAlpha = 0.0;
       return;
     }
 
     float activeTime = uElapsed * (1.0 - uStatic);
+    vec3 pos = aPosition * reveal;
+
+    // Subtle organic ambient breath & dust float
     float breath = 1.0 + sin(activeTime * 0.75) * 0.004;
-    float depth = aPosition.z;
-
-    vec2 pos = aPosition.xy * reveal;
-    vec2 normPointer = (uPointer - uViewport * 0.5) / max(uViewport, vec2(1.0));
-    pos.x += depth * normPointer.x * 0.065 * uPointerInfluence;
-    pos.y -= depth * normPointer.y * 0.065 * uPointerInfluence;
-
     if (uStatic < 0.5) {
-      pos.x += cos(activeTime * 0.85 + aSeed * 9.0) * 0.0022;
-      pos.y += sin(activeTime * 1.15 + aSeed * 11.0) * 0.0028;
-      if (aDust > 0.5) {
-        pos.x += sin(activeTime * 0.55 + aSeed * 18.0) * 0.025;
-        pos.y += cos(activeTime * 0.7 + aSeed * 13.0) * 0.028;
-      }
+      float driftAmp = mix(0.0014, 0.018, aDust);
+      pos.x += cos(activeTime * 0.8 + aSeed * 11.0) * driftAmp;
+      pos.y += sin(activeTime * 1.05 + aSeed * 13.0) * driftAmp;
+      pos += aDisp.xyz;
     }
+
+    float energy = clamp(aDisp.w, 0.0, 1.25);
+
+    // True 3D volumetric head tilt driven by pointer position
+    float cy = cos(uTilt.x);
+    float sy = sin(uTilt.x);
+    float cp = cos(uTilt.y);
+    float sp = sin(uTilt.y);
+    vec3 rot = vec3(pos.x * cy + pos.z * sy, pos.y, -pos.x * sy + pos.z * cy);
+    rot = vec3(rot.x, rot.y * cp - rot.z * sp, rot.y * sp + rot.z * cp);
+
+    // 3D perspective projection
+    float camDist = 2.35;
+    float persp = camDist / max(0.5, camDist - rot.z);
+    vec2 proj = rot.xy * persp * breath;
 
     vec2 center = uViewport * 0.5;
-    vec2 px = center + vec2(pos.x, -pos.y) * (uScale * breath);
-
-    if (uPointerInfluence > 0.004 && uStatic < 0.5) {
-      vec2 delta = px - uPointer;
-      float radius = min(uViewport.x, uViewport.y) * 0.19;
-      float distSq = dot(delta, delta);
-      if (distSq > 0.0001 && distSq < radius * radius) {
-        float dist = sqrt(distSq);
-        float force = (1.0 - dist / radius) * 24.0 * uPointerInfluence;
-        px += (delta / dist) * force;
-      }
-    }
-
+    vec2 px = center + vec2(proj.x, -proj.y) * uScale;
     vec2 clip = vec2((px.x / uViewport.x) * 2.0 - 1.0, 1.0 - (px.y / uViewport.y) * 2.0);
     gl_Position = vec4(clip, 0.0, 1.0);
 
-    float depthScale = clamp(1.0 + depth * 1.1, 0.84, 1.18);
-    float twinkle = mix(0.92 + 0.08 * sin(activeTime * 2.0 + aSeed * 24.0), 1.0, uStatic);
-    float baseSize = aDust > 0.5 ? uPointSize * 0.68 : uPointSize * (0.78 + aBrightness * 0.62);
-    float diameter = baseSize * twinkle * depthScale * 2.4;
+    float twinkle = mix(0.94 + 0.06 * sin(activeTime * 2.1 + aSeed * 24.0), 1.0, uStatic);
+    float shapeBoost = aShape > 1.5 ? 1.14 : 1.0;
+    float energyScale = 1.0 + energy * (0.28 + aSeed * 0.55);
+    float baseMult = mix(1.42, 1.65, aDust);
+    float diameter = uPointSize * aSizeMul * shapeBoost * persp * twinkle * energyScale * baseMult;
     gl_PointSize = min(diameter * uPixelRatio, uMaxPointSize);
 
     vBrightness = aBrightness;
-    float baseAlpha = aDust > 0.5 ? 0.48 : (0.62 + aBrightness * 0.38);
-    vAlpha = baseAlpha * twinkle * reveal;
+    vShape = aShape;
+    vEnergy = energy;
+    float baseAlpha = aDust > 0.5 ? 0.36 : (0.58 + aBrightness * 0.42);
+    vAlpha = clamp((baseAlpha + energy * 0.25) * twinkle * reveal, 0.0, 1.0);
   }
 `;
 
@@ -84,24 +87,41 @@ const FRAGMENT_SHADER = `
 
   varying float vBrightness;
   varying float vAlpha;
+  varying float vShape;
+  varying float vEnergy;
 
   void main() {
-    if (vAlpha <= 0.001) discard;
-    vec2 centered = gl_PointCoord - vec2(0.5);
-    float radius = length(centered) * 2.0;
-    if (radius > 1.0) discard;
+    if (vAlpha <= 0.002) discard;
+    vec2 p = gl_PointCoord - vec2(0.5);
+    float mask = 0.0;
 
-    float core = 1.0 - smoothstep(0.0, 0.46, radius);
-    float halo = (1.0 - smoothstep(0.16, 1.0, radius)) * 0.62;
-    float radialAlpha = clamp(core + halo, 0.0, 1.0);
+    if (vShape < 0.5) {
+      float d = length(p) * 2.0;
+      if (d > 1.0) discard;
+      mask = 1.0 - smoothstep(0.76, 1.0, d);
+    } else if (vShape < 1.5) {
+      float d = max(abs(p.x), abs(p.y)) * 2.0;
+      if (d > 0.96) discard;
+      mask = 1.0 - smoothstep(0.84, 0.96, d);
+    } else {
+      float d = (abs(p.x) + abs(p.y)) * 1.42;
+      if (d > 1.0) discard;
+      mask = 1.0 - smoothstep(0.76, 1.0, d);
+    }
 
-    float b = clamp(vBrightness, 0.0, 1.0);
-    vec3 baseColor = b < 0.52
-      ? mix(uColorDim, uColorAccent, b / 0.52)
-      : mix(uColorAccent, uColorLight, (b - 0.52) / 0.48);
-    vec3 color = mix(baseColor, uColorLight, core * mix(0.28, 0.58, uWhiteMix) * smoothstep(0.12, 0.95, b));
+    float b = clamp(vBrightness + vEnergy * 0.16, 0.0, 1.0);
+    vec3 color;
+    if (b < 0.25) {
+      color = mix(uColorDim * 0.22, uColorDim * 0.95, b / 0.25);
+    } else if (b < 0.6) {
+      color = mix(uColorDim * 0.95, uColorAccent, (b - 0.25) / 0.35);
+    } else {
+      color = mix(uColorAccent, uColorLight, (b - 0.6) / 0.4);
+    }
 
-    float alpha = radialAlpha * vAlpha;
+    color = mix(color, uColorLight, clamp(vEnergy * mix(0.28, 0.45, uWhiteMix), 0.0, 0.65));
+
+    float alpha = mask * vAlpha;
     gl_FragColor = vec4(color * alpha, alpha);
   }
 `;
@@ -166,7 +186,10 @@ export function createWebGLRenderer(canvas, data) {
   }
 
   const vbo = gl.createBuffer();
-  if (!vbo) {
+  const dispVbo = gl.createBuffer();
+  if (!vbo || !dispVbo) {
+    if (vbo) gl.deleteBuffer(vbo);
+    if (dispVbo) gl.deleteBuffer(dispVbo);
     gl.deleteProgram(program);
     return null;
   }
@@ -175,12 +198,14 @@ export function createWebGLRenderer(canvas, data) {
   gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
   gl.bufferData(gl.ARRAY_BUFFER, data.interleaved, gl.STATIC_DRAW);
 
-  const stride = 6 * 4;
+  const stride = 8 * 4;
   const attrs = [
     ['aPosition', 3, 0],
     ['aSeed', 1, 3 * 4],
     ['aDust', 1, 4 * 4],
     ['aBrightness', 1, 5 * 4],
+    ['aSizeMul', 1, 6 * 4],
+    ['aShape', 1, 7 * 4],
   ];
   for (const [name, size, offset] of attrs) {
     const loc = gl.getAttribLocation(program, name);
@@ -188,6 +213,14 @@ export function createWebGLRenderer(canvas, data) {
       gl.enableVertexAttribArray(loc);
       gl.vertexAttribPointer(loc, size, gl.FLOAT, false, stride, offset);
     }
+  }
+
+  gl.bindBuffer(gl.ARRAY_BUFFER, dispVbo);
+  gl.bufferData(gl.ARRAY_BUFFER, data.count * 4 * 4, gl.DYNAMIC_DRAW);
+  const dispLoc = gl.getAttribLocation(program, 'aDisp');
+  if (dispLoc !== -1) {
+    gl.enableVertexAttribArray(dispLoc);
+    gl.vertexAttribPointer(dispLoc, 4, gl.FLOAT, false, 0, 0);
   }
 
   const uniforms = {
@@ -198,8 +231,7 @@ export function createWebGLRenderer(canvas, data) {
     pixelRatio: gl.getUniformLocation(program, 'uPixelRatio'),
     pointSize: gl.getUniformLocation(program, 'uPointSize'),
     maxPointSize: gl.getUniformLocation(program, 'uMaxPointSize'),
-    pointer: gl.getUniformLocation(program, 'uPointer'),
-    pointerInfluence: gl.getUniformLocation(program, 'uPointerInfluence'),
+    tilt: gl.getUniformLocation(program, 'uTilt'),
     colorDim: gl.getUniformLocation(program, 'uColorDim'),
     colorAccent: gl.getUniformLocation(program, 'uColorAccent'),
     colorLight: gl.getUniformLocation(program, 'uColorLight'),
@@ -211,13 +243,14 @@ export function createWebGLRenderer(canvas, data) {
 
   gl.disable(gl.DEPTH_TEST);
   gl.enable(gl.BLEND);
-  gl.blendFunc(gl.ONE, gl.ONE);
+  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   gl.clearColor(0, 0, 0, 0);
 
   let viewWidth = 1;
   let viewHeight = 1;
   let pixelRatio = 1;
   let scale = 1;
+  let dispDirty = true;
 
   const setTheme = (theme) => {
     gl.useProgram(program);
@@ -246,9 +279,22 @@ export function createWebGLRenderer(canvas, data) {
     gl.viewport(0, 0, canvas.width, canvas.height);
   };
 
-  const render = ({ elapsed, staticMotion, pointerX, pointerY, pointerInfluence, particleSize, activeCore, activeDust }) => {
+  const render = ({ elapsed, staticMotion, tiltX, tiltY, disp, dispActive, particleSize, activeCore, activeDust }) => {
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.useProgram(program);
+
+    if (disp && (dispActive || dispDirty)) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, dispVbo);
+      if (activeCore > 0) {
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, disp.subarray(0, activeCore * 4));
+      }
+      if (activeDust > 0) {
+        const dustStart = data.coreCount * 4;
+        gl.bufferSubData(gl.ARRAY_BUFFER, dustStart * 4, disp.subarray(dustStart, dustStart + activeDust * 4));
+      }
+      dispDirty = dispActive;
+    }
+
     gl.uniform1f(uniforms.elapsed, elapsed);
     gl.uniform1f(uniforms.staticMode, staticMotion ? 1 : 0);
     gl.uniform2f(uniforms.viewport, viewWidth, viewHeight);
@@ -256,8 +302,7 @@ export function createWebGLRenderer(canvas, data) {
     gl.uniform1f(uniforms.pixelRatio, pixelRatio);
     gl.uniform1f(uniforms.pointSize, particleSize);
     gl.uniform1f(uniforms.maxPointSize, maxPointSize);
-    gl.uniform2f(uniforms.pointer, pointerX, pointerY);
-    gl.uniform1f(uniforms.pointerInfluence, pointerInfluence);
+    gl.uniform2f(uniforms.tilt, tiltX, tiltY);
 
     if (activeCore > 0) gl.drawArrays(gl.POINTS, 0, activeCore);
     if (activeDust > 0) gl.drawArrays(gl.POINTS, data.coreCount, activeDust);
@@ -265,32 +310,22 @@ export function createWebGLRenderer(canvas, data) {
 
   const destroy = () => {
     gl.deleteBuffer(vbo);
+    gl.deleteBuffer(dispVbo);
     gl.deleteProgram(program);
   };
 
   return { mode: 'webgl', setTheme, resize, render, destroy };
 }
 
-function createGlowSprites(theme) {
+function createPaletteColors(theme) {
   const isWhite = theme.id === 'white';
   const baseHue = theme.id === 'red' ? 350 : theme.hue;
   const baseLightness = isWhite ? 46 : theme.id === 'violet' ? 54 : 38;
   const saturation = isWhite ? 14 : 100;
   return Array.from({ length: 8 }, (_, index) => {
-    const sprite = document.createElement('canvas');
-    sprite.width = 24;
-    sprite.height = 24;
-    const spriteContext = sprite.getContext('2d');
     const hue = (baseHue - index * 2 + 360) % 360;
-    const lightness = baseLightness + index * 4;
-    const glow = spriteContext.createRadialGradient(12, 12, 0, 12, 12, 12);
-    glow.addColorStop(0, `hsla(${hue},${saturation}%,${Math.min(96, lightness + 32)}%,1)`);
-    glow.addColorStop(0.22, `hsla(${hue},${saturation}%,${Math.min(94, lightness + 12)}%,.95)`);
-    glow.addColorStop(0.62, `hsla(${hue},${saturation}%,${lightness}%,.58)`);
-    glow.addColorStop(1, `hsla(${hue},${saturation}%,${lightness}%,0)`);
-    spriteContext.fillStyle = glow;
-    spriteContext.fillRect(0, 0, 24, 24);
-    return sprite;
+    const lightness = Math.min(92, baseLightness + index * 5 - 12);
+    return `hsl(${hue},${saturation}%,${lightness}%)`;
   });
 }
 
@@ -298,13 +333,13 @@ export function create2DRenderer(canvas, data) {
   const context = canvas.getContext('2d', { alpha: true });
   if (!context) return null;
 
-  let sprites = [];
+  let palette = [];
   let viewWidth = 1;
   let viewHeight = 1;
   let scale = 1;
 
   const setTheme = (theme) => {
-    sprites = createGlowSprites(theme);
+    palette = createPaletteColors(theme);
   };
 
   const resize = (width, height, dpr) => {
@@ -323,84 +358,54 @@ export function create2DRenderer(canvas, data) {
   };
 
   const drawRange = (startIdx, count, params) => {
-    const { elapsed, staticMotion, originX, originY, pointerX, pointerY, pointerInfluence, particleSize, radius, radiusSq } = params;
-    const normX = (pointerX - originX) / viewWidth;
-    const normY = (pointerY - originY) / viewHeight;
-    const twinkle = staticMotion ? 1 : 0.97 + Math.sin(elapsed * 2) * 0.03;
+    const { elapsed, staticMotion, originX, originY, disp, particleSize } = params;
 
     for (let i = 0; i < count; i += 1) {
       const index = startIdx + i;
       const offset = index * 3;
       const seed = data.seeds[index];
-      const reveal = staticMotion ? 1 : Math.max(0, Math.min(1, (elapsed - seed * 0.48) / 1.15));
+      const reveal = staticMotion ? 1 : Math.max(0, Math.min(1, (elapsed - seed * 0.45) / 1.1));
       if (reveal <= 0) continue;
 
-      const depth = data.positions[offset + 2];
-      let x = data.positions[offset] * reveal;
-      let y = data.positions[offset + 1] * reveal;
-      x += depth * normX * 0.065 * pointerInfluence;
-      y -= depth * normY * 0.065 * pointerInfluence;
-
-      if (!staticMotion && data.dust[index] > 0.5) {
-        x += Math.sin(elapsed * 0.55 + seed * 18) * 0.025;
-        y += Math.cos(elapsed * 0.7 + seed * 13) * 0.028;
+      let wx = data.positions[offset] * reveal;
+      let wy = data.positions[offset + 1] * reveal;
+      if (disp && !staticMotion) {
+        const dOff = index * 4;
+        wx += disp[dOff];
+        wy += disp[dOff + 1];
       }
 
-      let px = originX + x * scale;
-      let py = originY - y * scale;
-      if (pointerInfluence > 0.005 && !staticMotion) {
-        const dx = px - pointerX;
-        const dy = py - pointerY;
-        if (Math.abs(dx) < radius && Math.abs(dy) < radius) {
-          const distSq = dx * dx + dy * dy;
-          if (distSq > 0.0001 && distSq < radiusSq) {
-            const distance = Math.sqrt(distSq);
-            const force = (1 - distance / radius) * 24 * pointerInfluence;
-            px += (dx / distance) * force;
-            py += (dy / distance) * force;
-          }
-        }
-      }
-
-      const isDust = data.dust[index] > 0.5;
+      const px = originX + wx * scale;
+      const py = originY - wy * scale;
       const brightness = data.brightness[index];
-      const size = (isDust ? particleSize * 0.68 : particleSize * (0.78 + brightness * 0.62)) * twinkle;
-      const alpha = (isDust ? 0.5 : 0.72 + brightness * 0.28) * twinkle * reveal;
-      const spriteIndex = Math.min(sprites.length - 1, Math.floor(brightness * sprites.length));
-      context.globalAlpha = alpha;
-      const diameter = size * 2.4;
-      context.drawImage(sprites[spriteIndex], px - diameter * 0.5, py - diameter * 0.5, diameter, diameter);
+      const isDust = data.dust[index] > 0.5;
+      const size = particleSize * data.sizes[index] * 0.78;
+      const colorIdx = Math.min(palette.length - 1, Math.floor(brightness * palette.length));
+      context.globalAlpha = (isDust ? 0.36 : 0.6 + brightness * 0.35) * reveal;
+      context.fillStyle = palette[colorIdx];
+      const shape = data.shapes[index];
+      if (shape < 0.5) {
+        context.beginPath();
+        context.arc(px, py, size, 0, Math.PI * 2);
+        context.fill();
+      } else {
+        context.fillRect(px - size, py - size, size * 2, size * 2);
+      }
     }
   };
 
-  const render = ({ elapsed, staticMotion, pointerX, pointerY, pointerInfluence, particleSize, activeCore, activeDust }) => {
+  const render = ({ elapsed, staticMotion, disp, particleSize, activeCore, activeDust }) => {
     context.clearRect(0, 0, viewWidth, viewHeight);
-    const originX = viewWidth * 0.5;
-    const originY = viewHeight * 0.5;
-    const breath = staticMotion ? 1 : 1 + Math.sin(elapsed * 0.75) * 0.004;
-    const radius = Math.min(viewWidth, viewHeight) * 0.19;
     const params = {
       elapsed,
       staticMotion,
-      originX,
-      originY,
-      pointerX,
-      pointerY,
-      pointerInfluence,
+      originX: viewWidth * 0.5,
+      originY: viewHeight * 0.5,
+      disp,
       particleSize,
-      radius,
-      radiusSq: radius * radius,
     };
-
-    context.save();
-    context.translate(originX, originY);
-    context.scale(breath, breath);
-    context.translate(-originX, -originY);
-    context.globalCompositeOperation = 'lighter';
     drawRange(0, activeCore, params);
     drawRange(data.coreCount, activeDust, params);
-    context.restore();
-    context.globalCompositeOperation = 'source-over';
     context.globalAlpha = 1;
   };
 

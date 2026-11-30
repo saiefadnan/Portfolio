@@ -1,10 +1,29 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import { gsap, ScrollTrigger, prefersReducedMotion, revealOnScroll } from '../../animations/gsap';
+import { audioEngine } from '../../utils/audioEngine';
 import './RouteMotion.css';
 
 const RouteMotion = () => {
   const { pathname } = useLocation();
+  const curtainRef = useRef(null);
+  const firstRenderRef = useRef(true);
+
+  useEffect(() => {
+    if (firstRenderRef.current) {
+      firstRenderRef.current = false;
+    } else {
+      audioEngine.playTransition();
+      const reduced = prefersReducedMotion() || document.documentElement.dataset.motion === 'off';
+      if (!reduced && curtainRef.current) {
+        gsap.fromTo(
+          curtainRef.current,
+          { autoAlpha: 0.78 },
+          { autoAlpha: 0, duration: 0.44, ease: 'power2.out' },
+        );
+      }
+    }
+  }, [pathname]);
 
   useEffect(() => {
     const progress = document.querySelector('.scroll-progress__fill');
@@ -131,7 +150,12 @@ const RouteMotion = () => {
     };
   }, [pathname]);
 
-  return <div className="scroll-progress" aria-hidden="true"><span className="scroll-progress__fill" /></div>;
+  return (
+    <>
+      <div className="scroll-progress" aria-hidden="true"><span className="scroll-progress__fill" /></div>
+      <div ref={curtainRef} className="route-curtain" aria-hidden="true" />
+    </>
+  );
 };
 
 export default RouteMotion;

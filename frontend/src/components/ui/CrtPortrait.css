@@ -1,0 +1,30 @@
+.crt-portrait {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 0.78;
+  overflow: hidden;
+  background: #030303;
+}
+
+.crt-portrait canvas,
+.crt-portrait img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.crt-portrait--fallback img {
+  filter: grayscale(1) contrast(1.18) brightness(0.88);
+}
+
+.crt-portrait__scanlines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.34) 0 1px,
+    transparent 1px 3px
+  );
+}

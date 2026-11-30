@@ -1,7 +1,6 @@
 import { lazy, Suspense } from 'react';
-import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import Navbar from './components/layout/Navbar';
-import Footer from './components/layout/Footer';
 import HomePage from './pages/HomePage';
 import ScrollToHash from './components/layout/ScrollToHash';
 import SectionCursor from './components/layout/SectionCursor';
@@ -36,11 +35,6 @@ const PageLoader = () => (
   </div>
 );
 
-const RouteFooter = () => {
-  const { pathname } = useLocation();
-  return pathname === '/contact' ? null : <Footer />;
-};
-
 function App() {
   return (
     <BrowserRouter>
@@ -66,7 +60,6 @@ function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense>
-      <RouteFooter />
     </BrowserRouter>
   );
 }

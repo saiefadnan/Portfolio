@@ -3,6 +3,8 @@ import { FiGithub, FiLinkedin, FiMail, FiSend, FiLoader } from 'react-icons/fi';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { personal } from '../../data/personal';
+import { audioEngine } from '../../utils/audioEngine';
+import ScrambleText from '../ui/ScrambleText';
 import './ContactSection.css';
 
 const INITIAL_FORM = { name: '', email: '', subject: '', message: '' };
@@ -76,7 +78,7 @@ const ContactSection = ({ standalone = false }) => {
         <div className="contact__left">
           <div className="contact__label" aria-hidden="true">{standalone ? '[ TRANSMISSION FORM ]' : 'Contact'}</div>
           {standalone ? (
-            <h1 className="contact__heading" id="contact-heading">Send a message</h1>
+            <h1 className="contact__heading" id="contact-heading"><ScrambleText text="Send a message" duration={440} /></h1>
           ) : (
             <h2 className="contact__heading" id="contact-heading">Have a project or opportunity in mind?</h2>
           )}
@@ -166,11 +168,11 @@ const ContactSection = ({ standalone = false }) => {
               <>
                 <fieldset className="contact__field contact__choices">
                   <legend className="contact__label">03&nbsp; PROJECT TYPE <span className="contact__required" aria-hidden="true">*</span></legend>
-                  <div>{projectTypes.map((type, index) => <button key={type} type="button" className={form.subject === type ? 'is-selected' : ''} aria-pressed={form.subject === type} onClick={() => setForm((prev) => ({ ...prev, subject: type }))}><small>0{index}</small>{type}</button>)}</div>
+                  <div>{projectTypes.map((type, index) => <button key={type} type="button" className={form.subject === type ? 'is-selected' : ''} aria-pressed={form.subject === type} onClick={() => { audioEngine.playClick(); setForm((prev) => ({ ...prev, subject: type })); }}><small>0{index}</small>{type}</button>)}</div>
                 </fieldset>
                 <fieldset className="contact__field contact__choices">
                   <legend className="contact__label">04&nbsp; BUDGET</legend>
-                  <div>{budgetRanges.map((range) => <button key={range} type="button" className={budget === range ? 'is-selected' : ''} aria-pressed={budget === range} onClick={() => setBudget(range)}>{range}</button>)}</div>
+                  <div>{budgetRanges.map((range) => <button key={range} type="button" className={budget === range ? 'is-selected' : ''} aria-pressed={budget === range} onClick={() => { audioEngine.playClick(); setBudget(range); }}>{range}</button>)}</div>
                 </fieldset>
               </>
             ) : (
@@ -191,10 +193,16 @@ const ContactSection = ({ standalone = false }) => {
                 placeholder="Tell me about the project or opportunity..."
                 value={form.message}
                 onChange={handleChange}
+                maxLength={2000}
                 required
                 rows={6}
                 aria-required="true"
               />
+              {standalone && (
+                <div className="contact__char-count" aria-live="polite">
+                  {form.message.length} / 2000
+                </div>
+              )}
             </div>
 
             <button

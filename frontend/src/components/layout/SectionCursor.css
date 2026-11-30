@@ -10,15 +10,19 @@ html.has-section-cursor * { cursor: none !important; }
   left: 0;
   width: 24px;
   height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
   opacity: 0;
   pointer-events: none;
   transform: translate3d(var(--cursor-x), var(--cursor-y), 0) translate(-50%, -50%);
-  transition: opacity 180ms ease;
+  transition: opacity 180ms ease, width 200ms cubic-bezier(.2,.8,.2,1), height 200ms cubic-bezier(.2,.8,.2,1), background-color 200ms ease;
 }
 
 .section-cursor.is-visible { opacity: 1; }
 .section-cursor__follower { position: fixed; z-index: 999; top: 0; left: 0; width: 28px; height: 28px; border: 1px solid color-mix(in srgb, var(--theme-accent-light) 32%, transparent); border-radius: 50%; opacity: 0; pointer-events: none; transition: opacity 180ms ease; }
 .section-cursor__follower.is-visible { opacity: 1; }
+.section-cursor__follower.is-hidden { opacity: 0; }
 .section-cursor::before,
 .section-cursor::after {
   content: '';
@@ -30,6 +34,27 @@ html.has-section-cursor * { cursor: none !important; }
 .section-cursor::before { width: 100vw; height: 1px; top: 50%; left: 50%; transform: translate(-50%, -50%); }
 .section-cursor::after { width: 1px; height: 100vh; top: 50%; left: 50%; transform: translate(-50%, -50%); }
 .section-cursor { background: radial-gradient(circle, #fff 0 8px, color-mix(in srgb, color-mix(in srgb, var(--theme-accent-light) 35%, #fff) 92%, transparent) 9px, color-mix(in srgb, var(--theme-accent-light) 70%, transparent) 11px, transparent 12px); }
+
+.section-cursor--labeled {
+  width: 74px;
+  height: 74px;
+  background: var(--theme-accent-light);
+  box-shadow: 0 6px 28px color-mix(in srgb, var(--theme-accent) 30%, transparent);
+}
+.section-cursor--labeled::before,
+.section-cursor--labeled::after {
+  opacity: 0.35;
+}
+.section-cursor--labeled span {
+  position: relative;
+  z-index: 1;
+  padding: 0 6px;
+  color: var(--color-text-inverse);
+  font: 700 8px/1.15 'Space Mono', monospace;
+  letter-spacing: .08em;
+  text-align: center;
+  text-transform: uppercase;
+}
 
 @media (pointer: coarse) {
   .section-cursor, .section-cursor__follower { display: none; }

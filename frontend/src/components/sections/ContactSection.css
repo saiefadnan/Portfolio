@@ -30,6 +30,7 @@
 .contact--page .contact__choices > div { display: flex; flex-wrap: wrap; gap: 8px; }
 .contact--page .contact__choices button { padding: 10px 13px; border: 1px solid color-mix(in srgb, var(--theme-accent) 34%, #0f0f11); border-radius: 5px; background: transparent; color: color-mix(in srgb, var(--theme-accent-light) 58%, var(--color-text-secondary)); font: 9px 'Space Mono', monospace; text-transform: uppercase; cursor: pointer; }
 .contact--page .contact__choices button:hover, .contact--page .contact__choices button.is-selected { color: var(--theme-accent-light); border-color: var(--theme-accent); background: var(--color-primary-glow); }
+.contact--page .contact__choices button.is-selected::before { content: '→ '; color: var(--theme-accent); }
 .contact--page .contact__choices button small { margin-right: 7px; color: var(--color-text-muted); font-size: 7px; }
 .contact--page .contact__form > .contact__field { grid-column: 1 / -1; }
 .contact--page .contact__label { color: var(--color-text-secondary); font: 8px 'Space Mono', monospace; letter-spacing: .15em; text-transform: uppercase; }
@@ -37,6 +38,7 @@
 .contact--page .contact__input, .contact--page .contact__textarea { padding: 10px 0 13px; border: 0; border-bottom: 1px solid var(--color-border); border-radius: 0; background: transparent; color: var(--color-text-primary); font: 12px 'Space Mono', monospace; }
 .contact--page .contact__input:focus, .contact--page .contact__textarea:focus { border-color: var(--theme-accent); box-shadow: none; }
 .contact--page .contact__textarea { min-height: 110px; }
+.contact__char-count { margin-top: 6px; text-align: right; color: var(--color-text-muted); font: 9px 'Space Mono', monospace; letter-spacing: .08em; }
 .contact--page .contact__submit { justify-self: start; min-width: 190px; border: 1px solid var(--theme-accent); border-radius: 2px; background: var(--theme-accent); color: var(--color-on-primary); box-shadow: none; font: 9px 'Space Mono', monospace; letter-spacing: .12em; text-transform: uppercase; }
 .contact--page .contact__submit:hover:not(:disabled) { background: transparent; color: var(--theme-accent-light); transform: none; }
 
