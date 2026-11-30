@@ -1,18 +1,18 @@
 .scroll-progress { position: fixed; z-index: 260; inset: 0 0 auto; height: 2px; pointer-events: none; }
-.scroll-progress__fill { display: block; width: 100%; height: 100%; background: linear-gradient(90deg, #8c102b, #ed1744 60%, #ffc6d2); transform: scaleX(0); transform-origin: left center; box-shadow: 0 0 8px rgba(237, 23, 68, .55); }
+.scroll-progress__fill { display: block; width: 100%; height: 100%; background: linear-gradient(90deg, var(--theme-accent-dim), var(--theme-accent) 60%, var(--theme-accent-light)); transform: scaleX(0); transform-origin: left center; box-shadow: 0 0 8px color-mix(in srgb, var(--theme-accent) 55%, transparent); }
 .site-nav__trigger { transition: background-color .35s ease, border-color .35s ease, transform .35s cubic-bezier(.2,.8,.2,1); }
-.site-nav--scrolled .site-nav__trigger { background-color: rgba(12, 4, 7, .98); border-color: rgba(237, 23, 68, .55); }
+.site-nav--scrolled .site-nav__trigger { background-color: color-mix(in srgb, var(--theme-accent) 4%, rgba(8, 8, 10, .98)); border-color: color-mix(in srgb, var(--theme-accent) 55%, transparent); }
 .site-nav__panel { transform-origin: top right; animation: nav-panel-in .26s cubic-bezier(.2,.8,.2,1) both; }
 @keyframes nav-panel-in { from { opacity: 0; transform: translateY(-8px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
 .project-card img, .journal-card__image img, .journal-feature__image img { transition: transform .8s cubic-bezier(.2,.75,.25,1), filter .6s ease; }
 .project-card:hover img, .journal-card__image:hover img, .journal-feature__image:hover img { transform: scale(1.045); filter: saturate(1.12); }
 .project-card__title-link { transition: color .3s ease; }
-.project-card__title-link:hover { color: #fff0f3; }
+.project-card__title-link:hover { color: color-mix(in srgb, var(--theme-accent-light) 45%, #fff); }
 .project-card a, .journal-card h2 a, .contact__submit, .project-detail__link { transition: color .3s ease, border-color .3s ease, background-color .3s ease, transform .3s ease; }
 .project-card a:hover .project-card__arrow, .selected-work__all-link:hover span { transform: translateX(5px); }
 .project-card__arrow, .selected-work__all-link span { display: inline-block; transition: transform .3s ease; }
 .contact__input, .contact__textarea { transition: border-color .3s ease, box-shadow .3s ease; }
-.contact__input:focus, .contact__textarea:focus { border-color: rgba(237, 23, 68, .72); box-shadow: 0 5px 18px rgba(237, 23, 68, .08); }
+.contact__input:focus, .contact__textarea:focus { border-color: color-mix(in srgb, var(--theme-accent) 72%, transparent); box-shadow: 0 5px 18px color-mix(in srgb, var(--theme-accent) 8%, transparent); }
 
 @media (prefers-reduced-motion: reduce) {
   .project-card img, .journal-card__image img, .journal-feature__image img { transition: none; }

@@ -76,7 +76,7 @@
 .tech-stack__tab--active {
   color: var(--color-primary);
   background: var(--color-primary-glow);
-  border-color: rgba(99, 102, 241, 0.3);
+  border-color: var(--color-border-hover);
 }
 
 .tech-stack__tab:focus-visible {

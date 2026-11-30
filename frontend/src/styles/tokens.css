@@ -4,6 +4,7 @@
    ============================================================ */
 
 :root {
+  color-scheme: dark;
   --theme-accent: #ed1744;
   --theme-accent-light: #ffc6d2;
   --theme-accent-dim: #b91638;
@@ -13,25 +14,26 @@
      ---------------------------------------------------------- */
 
   /* Base backgrounds */
-  --color-bg:           #070607;
-  --color-bg-alt:       #0b0809;
-  --color-surface:      #110b0d;
-  --color-surface-2:    #1b1013;
-  --color-surface-3:    #27161a;
+  --color-bg:           color-mix(in srgb, var(--theme-accent) 1.5%, #060607);
+  --color-bg-alt:       color-mix(in srgb, var(--theme-accent) 2.5%, #080809);
+  --color-surface:      color-mix(in srgb, var(--theme-accent) 4%, #0b0b0c);
+  --color-surface-2:    color-mix(in srgb, var(--theme-accent) 6.5%, #101012);
+  --color-surface-3:    color-mix(in srgb, var(--theme-accent) 9%, #141416);
 
   /* Borders */
-  --color-border:       color-mix(in srgb, var(--theme-accent) 20%, #160d10);
-  --color-border-hover: color-mix(in srgb, var(--theme-accent) 52%, #240d13);
+  --color-border:       color-mix(in srgb, var(--theme-accent) 20%, #101012);
+  --color-border-hover: color-mix(in srgb, var(--theme-accent) 52%, #141416);
 
-  /* Primary — Indigo */
+  /* Primary */
   --color-primary:      var(--theme-accent);
   --color-primary-dim:  var(--theme-accent-dim);
   --color-primary-glow: color-mix(in srgb, var(--theme-accent) 12%, transparent);
   --color-primary-glow-strong: color-mix(in srgb, var(--theme-accent) 24%, transparent);
+  --color-on-primary:   #070709;
 
-  /* Accent — Violet */
+  /* Accent */
   --color-accent:       var(--theme-accent-light);
-  --color-accent-dim:   color-mix(in srgb, var(--theme-accent-light) 68%, #705c62);
+  --color-accent-dim:   color-mix(in srgb, var(--theme-accent-light) 68%, #646468);
 
   /* Status colors */
   --color-success:      #10b981;
@@ -40,10 +42,10 @@
   --color-error:        #ef4444;
 
   /* Text hierarchy */
-  --color-text-primary: #f3e9ec;
-  --color-text-secondary: #ab969c;
-  --color-text-muted:   #705c62;
-  --color-text-inverse: #070607;
+  --color-text-primary:   color-mix(in srgb, var(--theme-accent-light) 22%, #f1f1f3);
+  --color-text-secondary: color-mix(in srgb, var(--theme-accent-light) 18%, #98989c);
+  --color-text-muted:     color-mix(in srgb, var(--theme-accent-light) 16%, #666569);
+  --color-text-inverse:   #070708;
 
   /* Links */
   --color-link:         var(--theme-accent-light);
@@ -163,4 +165,41 @@
   --z-nav:     200;
   --z-modal:   300;
   --z-toast:   400;
+}
+
+@supports (color: color(from red xyz-d65 calc(max(0, sign(0.17913 - y)) * 0.9505) 0 0)) {
+  :root {
+    --_wcag-y-threshold: 0.17913;
+    --_contrast-y: max(0, sign(var(--_wcag-y-threshold) - y));
+    --color-on-primary: color(from var(--theme-accent) xyz-d65 calc(var(--_contrast-y) * 0.9505) var(--_contrast-y) calc(var(--_contrast-y) * 1.089));
+  }
+}
+
+@supports (color: contrast-color(red)) {
+  :root {
+    --color-on-primary: contrast-color(var(--theme-accent));
+  }
+}
+
+@media (forced-colors: active) {
+  :root {
+    --color-bg: Canvas;
+    --color-bg-alt: Canvas;
+    --color-surface: Canvas;
+    --color-surface-2: Canvas;
+    --color-surface-3: Canvas;
+    --color-border: CanvasText;
+    --color-border-hover: Highlight;
+    --color-primary: Highlight;
+    --color-primary-dim: Highlight;
+    --color-on-primary: HighlightText;
+    --color-accent: Highlight;
+    --color-accent-dim: CanvasText;
+    --color-text-primary: CanvasText;
+    --color-text-secondary: CanvasText;
+    --color-text-muted: GrayText;
+    --color-text-inverse: Canvas;
+    --color-link: LinkText;
+    --color-link-hover: LinkText;
+  }
 }

@@ -17,19 +17,19 @@ html.has-section-cursor * { cursor: none !important; }
 }
 
 .section-cursor.is-visible { opacity: 1; }
-.section-cursor__follower { position: fixed; z-index: 999; top: 0; left: 0; width: 28px; height: 28px; border: 1px solid rgba(255,198,210,.32); border-radius: 50%; opacity: 0; pointer-events: none; transition: opacity 180ms ease; }
+.section-cursor__follower { position: fixed; z-index: 999; top: 0; left: 0; width: 28px; height: 28px; border: 1px solid color-mix(in srgb, var(--theme-accent-light) 32%, transparent); border-radius: 50%; opacity: 0; pointer-events: none; transition: opacity 180ms ease; }
 .section-cursor__follower.is-visible { opacity: 1; }
 .section-cursor::before,
 .section-cursor::after {
   content: '';
   position: absolute;
   display: block;
-  background: rgba(255, 220, 229, .19);
-  box-shadow: 0 0 5px rgba(255, 184, 201, .12);
+  background: color-mix(in srgb, var(--theme-accent-light) 19%, transparent);
+  box-shadow: 0 0 5px color-mix(in srgb, var(--theme-accent-light) 12%, transparent);
 }
 .section-cursor::before { width: 100vw; height: 1px; top: 50%; left: 50%; transform: translate(-50%, -50%); }
 .section-cursor::after { width: 1px; height: 100vh; top: 50%; left: 50%; transform: translate(-50%, -50%); }
-.section-cursor { background: radial-gradient(circle, #fff 0 8px, rgba(255,239,243,.92) 9px, rgba(255,220,229,.7) 11px, transparent 12px); }
+.section-cursor { background: radial-gradient(circle, #fff 0 8px, color-mix(in srgb, color-mix(in srgb, var(--theme-accent-light) 35%, #fff) 92%, transparent) 9px, color-mix(in srgb, var(--theme-accent-light) 70%, transparent) 11px, transparent 12px); }
 
 @media (pointer: coarse) {
   .section-cursor, .section-cursor__follower { display: none; }

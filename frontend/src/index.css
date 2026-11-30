@@ -21,6 +21,7 @@ html {
   scroll-behavior: smooth;
   text-size-adjust: 100%;
   -webkit-text-size-adjust: 100%;
+  scrollbar-color: var(--color-border-hover) var(--color-bg-alt);
 }
 
 /* Fixed header offset — prevents content being hidden behind 68px navbar when using hash navigation */
@@ -53,7 +54,7 @@ body {
   -moz-osx-font-smoothing: grayscale;
   min-height: 100dvh;
   overflow-x: hidden;
-  background-image: radial-gradient(rgba(236, 207, 214, .13) .55px, transparent .8px);
+  background-image: radial-gradient(color-mix(in srgb, var(--theme-accent-light) 13%, transparent) .55px, transparent .8px);
   background-size: 5px 5px;
 }
 
@@ -95,7 +96,7 @@ a:hover {
   z-index: 9999;
   padding: var(--space-3) var(--space-6);
   background: var(--color-primary);
-  color: #fff;
+  color: var(--color-on-primary);
   font-weight: var(--weight-semibold);
   border-radius: var(--radius-md);
   text-decoration: none;

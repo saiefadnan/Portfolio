@@ -1,22 +1,22 @@
 .journal-page { min-height: 100svh; padding: 95px 13.5vw 120px 4.5vw; display: grid; grid-template-columns: 205px minmax(0,1fr); gap: 5vw; }
-.journal-index { position: sticky; top: 32vh; align-self: start; padding-top: 90px; color: #765860; font: 8px 'Space Mono', monospace; letter-spacing: .16em; }
+.journal-index { position: sticky; top: 32vh; align-self: start; padding-top: 90px; color: var(--color-text-muted); font: 8px 'Space Mono', monospace; letter-spacing: .16em; }
 .journal-index ol { display: flex; flex-direction: column; gap: 11px; padding: 30px 0; margin: 0; list-style: none; }
-.journal-index a { display: flex; gap: 10px; color: #765860; font-size: 7px; text-decoration: none; text-transform: uppercase; }
-.journal-index a:hover { color: #ffc6d2; }
-.journal-index a small { color: #ed1744; }
+.journal-index a { display: flex; gap: 10px; color: var(--color-text-muted); font-size: 7px; text-decoration: none; text-transform: uppercase; }
+.journal-index a:hover { color: var(--theme-accent-light); }
+.journal-index a small { color: var(--theme-accent); }
 .journal-feature { min-height: 370px; display: grid; grid-template-columns: minmax(300px,1fr) minmax(280px,.9fr); gap: 42px; align-items: center; }
-.journal-feature__image { display: block; height: 370px; border: 1px solid #38131c; overflow: hidden; }
+.journal-feature__image { display: block; height: 370px; border: 1px solid var(--color-border); overflow: hidden; }
 .journal-feature__image img, .journal-card__image img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(.7) brightness(.75); transition: filter .3s, transform .5s; }
 .journal-feature__image:hover img, .journal-card:hover img { filter: grayscale(.05) brightness(.9); transform: scale(1.025); }
 .journal-feature__text { max-width: 490px; }
-.journal-meta { color: #ed1744; font: 8px 'Space Mono', monospace; letter-spacing: .13em; }
-.journal-feature h1, .journal-card h2 { margin: 17px 0; color: #ffc6d2; font: 700 clamp(28px, 3vw, 44px)/1.02 'Big Shoulders Display', sans-serif; text-transform: uppercase; }
-.journal-feature p, .journal-card p { color: #967d83; font: 10px/1.8 'Space Mono', monospace; }
-.journal-feature__text > a:last-child { display: inline-block; margin-top: 22px; color: #c09ca4; font: 8px 'Space Mono', monospace; text-decoration: none; letter-spacing: .12em; }
+.journal-meta { color: var(--theme-accent); font: 8px 'Space Mono', monospace; letter-spacing: .13em; }
+.journal-feature h1, .journal-card h2 { margin: 17px 0; color: var(--theme-accent-light); font: 700 clamp(28px, 3vw, 44px)/1.02 'Big Shoulders Display', sans-serif; text-transform: uppercase; }
+.journal-feature p, .journal-card p { color: var(--color-text-secondary); font: 10px/1.8 'Space Mono', monospace; }
+.journal-feature__text > a:last-child { display: inline-block; margin-top: 22px; color: color-mix(in srgb, var(--theme-accent-light) 45%, var(--color-text-secondary)); font: 8px 'Space Mono', monospace; text-decoration: none; letter-spacing: .12em; }
 .journal-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 34px; margin-top: 55px; }
-.journal-card__image { position: relative; display: block; height: 170px; overflow: hidden; border: 1px solid #32121a; }
-.journal-card__image span { position: absolute; top: 8px; left: 8px; padding: 5px 8px; color: #ffc6d2; background: #090607; font: 8px 'Space Mono', monospace; }
-.journal-card .journal-meta { display: block; margin-top: 18px; font-size: 7px; color: #785b63; }
+.journal-card__image { position: relative; display: block; height: 170px; overflow: hidden; border: 1px solid var(--color-border); }
+.journal-card__image span { position: absolute; top: 8px; left: 8px; padding: 5px 8px; color: var(--theme-accent-light); background: var(--color-bg); font: 8px 'Space Mono', monospace; }
+.journal-card .journal-meta { display: block; margin-top: 18px; font-size: 7px; color: var(--color-text-muted); }
 .journal-card h2 { margin: 11px 0; font-size: 24px; }
 .journal-card h2 a { color: inherit; text-decoration: none; }
 .journal-card p { font-size: 9px; }

@@ -57,7 +57,7 @@
 .project-card__image-overlay {
   position: absolute;
   inset: 0;
-  background: rgba(10, 14, 26, 0.75);
+  background: color-mix(in srgb, var(--color-bg) 82%, transparent);
   display: flex;
   align-items: center;
   justify-content: center;

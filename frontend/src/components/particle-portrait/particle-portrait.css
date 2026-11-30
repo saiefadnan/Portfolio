@@ -6,6 +6,7 @@
   width: 49%;
   height: 100%;
   overflow: visible;
+  contain: layout style;
   touch-action: pan-y;
 }
 

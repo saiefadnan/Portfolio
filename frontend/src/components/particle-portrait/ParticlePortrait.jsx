@@ -1,187 +1,277 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { getActiveCoreTheme } from '../../data/themes';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
+import { create2DRenderer, createWebGLRenderer } from './particleRenderer';
 import { particleCounts, useParticleData } from './useParticleData';
 import './particle-portrait.css';
 
-const readParticleCount = () => (window.matchMedia('(max-width: 680px)').matches
-  ? particleCounts.mobile
-  : particleCounts.desktop);
+const TIER_SCALE = { high: 1, med: 0.7, saver: 0.4 };
+const TIER_DPR_CAP = { high: 1.75, med: 1.5, saver: 1.25 };
 
-const linearToSrgb = (value) => (value <= 0.0031308
-  ? value * 12.92
-  : 1.055 * (value ** (1 / 2.4)) - 0.055);
+const readIsMobile = () => window.matchMedia('(max-width: 680px)').matches;
 
 const ParticlePortrait = ({ className = '', particleCount, particleSize = 1.8 }) => {
   const containerRef = useRef(null);
   const canvasRef = useRef(null);
-  const pointer = useRef({ x: -10, y: -10, active: false });
+  const rendererRef = useRef(null);
+  const pointer = useRef({ targetX: -10, targetY: -10, x: -10, y: -10, active: false, influence: 0 });
+  const rectCache = useRef({ left: 0, top: 0, width: 0, height: 0, dirty: true });
+
   const reducedMotion = useReducedMotion();
-  const [responsiveCount, setResponsiveCount] = useState(readParticleCount);
+  const [isMobile, setIsMobile] = useState(readIsMobile);
   const [performanceTier, setPerformanceTier] = useState(() => document.documentElement.dataset.performanceTier || 'high');
   const [motionEnabled, setMotionEnabled] = useState(() => document.documentElement.dataset.motion !== 'off');
-  const count = particleCount ?? Math.round(responsiveCount * (performanceTier === 'saver' ? 0.4 : performanceTier === 'med' ? 0.7 : 1));
+  const [theme, setTheme] = useState(getActiveCoreTheme);
+  const [rendererMode, setRendererMode] = useState('webgl');
+
+  const data = useParticleData();
   const staticMotion = reducedMotion || !motionEnabled;
-  const data = useParticleData(count);
-  const renderData = useMemo(() => {
-    if (!data) return null;
-    const brightness = new Float32Array(data.count);
-    for (let index = 0; index < data.count; index += 1) {
-      const offset = index * 3;
-      const red = Math.round(Math.max(0, Math.min(255, linearToSrgb(data.colors[offset]) * 255)));
-      const green = Math.round(Math.max(0, Math.min(255, linearToSrgb(data.colors[offset + 1]) * 255)));
-      const blue = Math.round(Math.max(0, Math.min(255, linearToSrgb(data.colors[offset + 2]) * 255)));
-      brightness[index] = (red * 0.2126 + green * 0.7152 + blue * 0.0722) / 255;
-    }
-    return { brightness };
-  }, [data]);
+
+  const baseCount = particleCount ?? (isMobile ? particleCounts.mobile : particleCounts.desktop);
+  const tierScale = TIER_SCALE[performanceTier] ?? 1;
+  const activeCore = data ? Math.min(data.coreCount, Math.round(baseCount * tierScale)) : 0;
+  const activeDust = data ? Math.min(data.dustCount, Math.round(activeCore * particleCounts.dustRatio)) : 0;
+  const dprCap = rendererMode === 'webgl' ? (TIER_DPR_CAP[performanceTier] ?? 1.75) : 1.25;
+
+  const stateRef = useRef({
+    theme,
+    staticMotion,
+    particleSize,
+    activeCore,
+    activeDust,
+    dprCap,
+  });
+  stateRef.current = { theme, staticMotion, particleSize, activeCore, activeDust, dprCap };
+
+  const requestDrawRef = useRef(null);
 
   useEffect(() => {
     const media = window.matchMedia('(max-width: 680px)');
-    const updateCount = () => setResponsiveCount(media.matches ? particleCounts.mobile : particleCounts.desktop);
-    media.addEventListener('change', updateCount);
-    return () => media.removeEventListener('change', updateCount);
+    const updateViewport = () => setIsMobile(media.matches);
+    media.addEventListener('change', updateViewport);
+    return () => media.removeEventListener('change', updateViewport);
   }, []);
 
   useEffect(() => {
     const setTier = (event) => setPerformanceTier(event.detail);
     const setMotion = (event) => setMotionEnabled(event.detail);
+    const onTheme = (event) => { if (event.detail) setTheme(event.detail); };
     window.addEventListener('portfolio-performance-change', setTier);
     window.addEventListener('portfolio-motion-change', setMotion);
+    window.addEventListener('portfolio-theme-change', onTheme);
     return () => {
       window.removeEventListener('portfolio-performance-change', setTier);
       window.removeEventListener('portfolio-motion-change', setMotion);
+      window.removeEventListener('portfolio-theme-change', onTheme);
     };
   }, []);
 
   useEffect(() => {
+    const renderer = rendererRef.current;
+    if (!renderer) return;
+    renderer.setTheme(theme);
+    const container = containerRef.current;
+    if (container && rectCache.current.width > 0) {
+      renderer.resize(rectCache.current.width, rectCache.current.height, Math.min(window.devicePixelRatio || 1, dprCap));
+    }
+    requestDrawRef.current?.();
+  }, [theme, activeCore, activeDust, particleSize, dprCap, staticMotion]);
+
+  useEffect(() => {
     const canvas = canvasRef.current;
     const container = containerRef.current;
-    const context = canvas?.getContext('2d', { alpha: true });
-    if (!canvas || !container || !context || !data) return undefined;
+    if (!canvas || !container || !data) return undefined;
+
+    const renderer = rendererMode === 'webgl'
+      ? createWebGLRenderer(canvas, data)
+      : create2DRenderer(canvas, data);
+
+    if (!renderer) {
+      if (rendererMode === 'webgl') setRendererMode('2d');
+      return undefined;
+    }
+
+    rendererRef.current = renderer;
+    renderer.setTheme(stateRef.current.theme);
 
     let frame = 0;
-    let width = 0;
-    let height = 0;
-    let scale = 1;
-    let pointerInfluence = 0;
-    let lastFrame = 0;
-    const start = performance.now();
-    const pixelRatio = Math.min(window.devicePixelRatio || 1, 1.25);
-    const sprites = Array.from({ length: 8 }, (_, index) => {
-      const sprite = document.createElement('canvas');
-      sprite.width = 24;
-      sprite.height = 24;
-      const spriteContext = sprite.getContext('2d');
-      const hue = 350 - index * 2;
-      const lightness = 38 + index * 4;
-      const glow = spriteContext.createRadialGradient(12, 12, 0, 12, 12, 12);
-      glow.addColorStop(0, `hsla(${hue},100%,${Math.min(90, lightness + 32)}%,1)`);
-      glow.addColorStop(0.22, `hsla(${hue},100%,${lightness + 12}%,.95)`);
-      glow.addColorStop(0.62, `hsla(${hue},100%,${lightness}%,.58)`);
-      glow.addColorStop(1, `hsla(${hue},100%,${lightness}%,0)`);
-      spriteContext.fillStyle = glow;
-      spriteContext.fillRect(0, 0, 24, 24);
-      return sprite;
-    });
-    const resize = () => {
+    let disposed = false;
+    let isVisible = true;
+    let isTabVisible = !document.hidden;
+    let introPending = Boolean(window.__portfolioIntroActive && !window.__portfolioIntroComplete);
+    let elapsed = 0;
+    let lastNow = performance.now();
+
+    const syncBounds = () => {
       const bounds = container.getBoundingClientRect();
-      width = bounds.width;
-      height = bounds.height;
-      canvas.width = Math.round(width * pixelRatio);
-      canvas.height = Math.round(height * pixelRatio);
-      canvas.style.width = `${width}px`;
-      canvas.style.height = `${height}px`;
-      context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-      scale = Math.min(width / 1.2, height / 1.18);
+      rectCache.current = {
+        left: bounds.left,
+        top: bounds.top,
+        width: bounds.width,
+        height: bounds.height,
+        dirty: false,
+      };
+      const dpr = Math.min(window.devicePixelRatio || 1, stateRef.current.dprCap);
+      renderer.resize(bounds.width, bounds.height, dpr);
     };
 
-    const draw = (now) => {
-      const frameInterval = pointer.current.active ? 16 : 24;
-      if (!staticMotion && now - lastFrame < frameInterval) {
-        frame = requestAnimationFrame(draw);
+    const drawFrame = (now) => {
+      frame = 0;
+      if (disposed) return;
+
+      const { staticMotion: isStatic, particleSize: size, activeCore: core, activeDust: dust } = stateRef.current;
+      const dt = Math.min(Math.max((now - lastNow) / 1000, 0), 0.05);
+      lastNow = now;
+
+      if (!isStatic && !introPending) {
+        elapsed += dt;
+      }
+
+      const p = pointer.current;
+      const targetInfluence = p.active && !isStatic ? 1 : 0;
+      const influenceStep = 1 - Math.exp(-10 * dt);
+      const pointerStep = 1 - Math.exp(-20 * dt);
+      p.influence += (targetInfluence - p.influence) * influenceStep;
+      p.x += (p.targetX - p.x) * pointerStep;
+      p.y += (p.targetY - p.y) * pointerStep;
+
+      renderer.render({
+        elapsed: isStatic ? 0 : elapsed,
+        staticMotion: isStatic,
+        pointerX: p.x,
+        pointerY: p.y,
+        pointerInfluence: isStatic ? 0 : p.influence,
+        particleSize: size,
+        activeCore: core,
+        activeDust: dust,
+      });
+
+      if (!isStatic && !introPending && isVisible && isTabVisible) {
+        frame = requestAnimationFrame(drawFrame);
+      }
+    };
+
+    const scheduleFrame = () => {
+      if (disposed || frame) return;
+      frame = requestAnimationFrame(drawFrame);
+    };
+
+    const evaluateLoop = () => {
+      if (disposed) return;
+      if (stateRef.current.staticMotion || introPending || !isVisible || !isTabVisible) {
+        if (frame) {
+          cancelAnimationFrame(frame);
+          frame = 0;
+        }
         return;
       }
-      lastFrame = now;
-      context.clearRect(0, 0, width, height);
-      const elapsed = staticMotion ? 0 : (now - start) / 1000;
-      const originX = width * 0.5;
-      const originY = height * 0.5;
-      const mouse = pointer.current;
-      pointerInfluence += ((mouse.active && !staticMotion ? 1 : 0) - pointerInfluence) * 0.085;
-      const breath = staticMotion ? 1 : 1 + Math.sin(elapsed * 0.75) * 0.004;
-      context.save();
-      context.translate(originX, originY);
-      context.scale(breath, breath);
-      context.translate(-originX, -originY);
-      context.globalCompositeOperation = 'lighter';
-      for (let index = 0; index < data.count; index += 1) {
-        const offset = index * 3;
-        const seed = data.seeds[index];
-        const reveal = staticMotion ? 1 : Math.max(0, Math.min(1, (elapsed - seed * 0.48) / 1.15));
-        if (reveal <= 0) continue;
-        const depth = data.positions[offset + 2];
-        let x = data.positions[offset] * reveal;
-        let y = data.positions[offset + 1] * reveal;
-        x += depth * ((mouse.x - originX) / Math.max(width, 1)) * 0.06 * pointerInfluence;
-        y -= depth * ((mouse.y - originY) / Math.max(height, 1)) * 0.06 * pointerInfluence;
-        if (!staticMotion && data.dust[index] > 0.5) {
-            x += Math.sin(elapsed * 0.55 + seed * 18) * 0.025;
-            y += Math.cos(elapsed * 0.7 + seed * 13) * 0.028;
-        }
-        let px = originX + x * scale;
-        let py = originY - y * scale;
-        if (pointerInfluence > 0.005 && !staticMotion) {
-          const dx = px - mouse.x;
-          const dy = py - mouse.y;
-          const radius = Math.min(width, height) * 0.19;
-          if (Math.abs(dx) < radius && Math.abs(dy) < radius) {
-            const distanceSquared = dx * dx + dy * dy;
-            if (distanceSquared > 0 && distanceSquared < radius * radius) {
-              const distance = Math.sqrt(distanceSquared);
-              const force = (1 - distance / radius) * 22 * pointerInfluence;
-              px += (dx / distance) * force;
-              py += (dy / distance) * force;
-            }
-          }
-        }
-        const dust = data.dust[index] > 0.5;
-        const brightness = renderData.brightness[index];
-        const twinkle = staticMotion ? 1 : 0.97 + Math.sin(elapsed * 2) * 0.03;
-        const size = (dust ? particleSize * 0.68 : particleSize * (0.78 + brightness * 0.62)) * twinkle;
-        const alpha = (dust ? 0.56 : 0.76 + brightness * 0.24) * twinkle * reveal;
-        const spriteIndex = Math.min(sprites.length - 1, Math.floor(brightness * sprites.length));
-        context.globalAlpha = alpha;
-        const diameter = size * 2.4;
-        context.drawImage(sprites[spriteIndex], px - diameter / 2, py - diameter / 2, diameter, diameter);
-      }
-      context.restore();
-      context.globalCompositeOperation = 'source-over';
-      context.globalAlpha = 1;
-      if (!staticMotion) frame = requestAnimationFrame(draw);
+      lastNow = performance.now();
+      scheduleFrame();
     };
 
-    resize();
-    const observer = new ResizeObserver(() => {
-      resize();
-      if (staticMotion) draw(performance.now());
-    });
-    observer.observe(container);
-    draw(start);
-    if (!staticMotion) frame = requestAnimationFrame(draw);
-    return () => {
-      cancelAnimationFrame(frame);
-      observer.disconnect();
+    requestDrawRef.current = () => {
+      if (stateRef.current.staticMotion) {
+        scheduleFrame();
+      } else {
+        evaluateLoop();
+      }
     };
-  }, [data, renderData, particleSize, staticMotion]);
+
+    const onVisibilityChange = () => {
+      isTabVisible = !document.hidden;
+      evaluateLoop();
+    };
+
+    const onIntroComplete = () => {
+      introPending = false;
+      elapsed = 0;
+      lastNow = performance.now();
+      evaluateLoop();
+    };
+
+    const onScroll = () => {
+      rectCache.current.dirty = true;
+    };
+
+    const onContextLost = (event) => {
+      event.preventDefault();
+      if (frame) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+      }
+      setRendererMode('2d');
+    };
+
+    const resizeObserver = new ResizeObserver(() => {
+      syncBounds();
+      if (stateRef.current.staticMotion) scheduleFrame();
+    });
+
+    let intersectionObserver = null;
+    if (typeof IntersectionObserver !== 'undefined') {
+      intersectionObserver = new IntersectionObserver(
+        (entries) => {
+          isVisible = entries[0]?.isIntersecting ?? true;
+          evaluateLoop();
+        },
+        { threshold: 0 },
+      );
+      intersectionObserver.observe(container);
+    }
+
+    syncBounds();
+    resizeObserver.observe(container);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    if (introPending) {
+      window.addEventListener('portfolio-intro-complete', onIntroComplete, { once: true });
+    }
+    if (renderer.mode === 'webgl') {
+      canvas.addEventListener('webglcontextlost', onContextLost);
+    }
+
+    if (stateRef.current.staticMotion) {
+      drawFrame(performance.now());
+    } else if (!introPending) {
+      drawFrame(performance.now());
+    }
+
+    return () => {
+      disposed = true;
+      requestDrawRef.current = null;
+      if (frame) cancelAnimationFrame(frame);
+      resizeObserver.disconnect();
+      intersectionObserver?.disconnect();
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('portfolio-intro-complete', onIntroComplete);
+      canvas.removeEventListener('webglcontextlost', onContextLost);
+      renderer.destroy();
+      rendererRef.current = null;
+    };
+  }, [data, rendererMode]);
 
   const handlePointer = (event) => {
-    const bounds = canvasRef.current?.getBoundingClientRect();
-    if (!bounds) return;
-    pointer.current = {
-      x: event.clientX - bounds.left,
-      y: event.clientY - bounds.top,
-      active: true,
-    };
+    const cache = rectCache.current;
+    if (cache.dirty || cache.width === 0) {
+      const bounds = canvasRef.current?.getBoundingClientRect();
+      if (!bounds) return;
+      cache.left = bounds.left;
+      cache.top = bounds.top;
+      cache.width = bounds.width;
+      cache.height = bounds.height;
+      cache.dirty = false;
+    }
+    const localX = event.clientX - cache.left;
+    const localY = event.clientY - cache.top;
+    const p = pointer.current;
+    if (!p.active && p.influence < 0.01) {
+      p.x = localX;
+      p.y = localY;
+    }
+    p.targetX = localX;
+    p.targetY = localY;
+    p.active = true;
   };
 
   return (
@@ -191,8 +281,9 @@ const ParticlePortrait = ({ className = '', particleCount, particleSize = 1.8 })
       aria-hidden="true"
       onPointerMove={handlePointer}
       onPointerLeave={() => { pointer.current.active = false; }}
+      onPointerCancel={() => { pointer.current.active = false; }}
     >
-      <canvas ref={canvasRef} />
+      <canvas key={rendererMode} ref={canvasRef} />
     </div>
   );
 };
